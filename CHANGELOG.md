@@ -6,11 +6,11 @@ dan proyek ini memakai [Semantic Versioning](https://semver.org/).
 
 ## [1.0.0] - 2026-12-08
 
-Rilis stabil pertama. Migrasi ke satu skill mandiri di `skills/rpl-magang/` yang diinstall pake `npx skills` (works di Claude Code, Codex, Cursor, Antigravity CLI, Linux, macOS, dan Windows), plus fix bug P0/P1 di generator dan test suite offline penuh.
+Rilis stabil pertama. Migrasi ke satu skill di `skills/rpl-magang/` yang diinstall pake `npx skills` (works di Claude Code, Codex, Cursor, Antigravity CLI, Linux, macOS, dan Windows), plus fix bug P0/P1 di generator dan test suite offline.
 
 ### Added
 
-- Skill mandiri di `skills/rpl-magang/` (`SKILL.md`, 8 panduan workflow di `references/`, `assets/upi-logo.png`, `assets/pks_template.docx`, `requirements.txt` dengan upper bounds) buat install lewat `npx skills add DikDns/upi-rpl-laporan-magang`.
+- Skill di `skills/rpl-magang/` (`SKILL.md`, 8 panduan workflow di `references/`, `assets/upi-logo.png`, `assets/pks_template.docx`, `requirements.txt` dengan upper bounds) buat install lewat `npx skills add DikDns/upi-rpl-laporan-magang`.
 - `skills/rpl-magang/scripts/common.py` buat helper lintas OS (`RPL_MAGANG_HOME` / `~/.rpl-magang` dengan fallback baca `~/.claude/magang-tools/config.json`, helper DOCX bersama, sama `date_to_terbilang_id`).
 - `skills/rpl-magang/scripts/bootstrap.py` buat bikin venv Python 3.9+ otomatis, cek environment pake `--check`, sama deteksi LibreOffice di Linux, macOS, dan Windows.
 - Penulisan bab dinamis di `references/laporan-bab.md` yang baca struktur bab langsung dari `config.json` (gantiin `generate_bab_skills.py`, gausah restart agent).
