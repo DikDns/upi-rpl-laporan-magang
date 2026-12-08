@@ -4,122 +4,102 @@
 
 **magang, ~~tulis~~ prompting, beres**
 
-Plugin Claude Code buat anak RPL UPI Cibiru. Bikin logbook, laporan magang, sama PKS yang udah ngikut pedoman dan format dokumen kampus.
+Unified Agent Skill buat anak RPL UPI Cibiru. Bikin logbook, laporan magang, PKS, sama lembar penilaian penyelia yang ngikut pedoman dan format dokumen kampus — jalan di Claude Code, Codex, Cursor, Antigravity, dan agent lain yang mendukung [Agent Skills](https://agentskills.io/).
 
-Capek kan copy-paste mulu terus ngerapihin DOCX satu-satu? Udah, kasih PDF pedoman sekali doang, sisanya biar plugin yang handle. Dari struktur bab, cover, lembar pengesahan, heading, sampe PKS, gas otomatis semua.
+Kasih PDF pedoman sekali doang, sisanya biar skill yang handle. Dari struktur bab dinamis, cover, lembar pengesahan, heading, daftar isi otomatis, sampai PKS dan lembar penilaian, semua otomatis.
 
-![Status](https://img.shields.io/badge/status-release%20candidate-orange) ![Versi](https://img.shields.io/badge/versi-1.0.0--rc.1-blue) ![Lisensi](https://img.shields.io/badge/lisensi-MIT-green)
+![Status](https://img.shields.io/badge/status-stable-brightgreen) ![Versi](https://img.shields.io/badge/versi-1.0.0-blue) ![Lisensi](https://img.shields.io/badge/lisensi-MIT-green)
 
 </div>
 
 ## Installation
 
-macOS / Linux:
+Install langsung via [`skills` CLI](https://github.com/vercel-labs/skills) (lintas OS: Linux, macOS, Windows):
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/DikDns/upi-rpl-laporan-magang/main/install.sh | bash
+npx skills add DikDns/upi-rpl-laporan-magang
 ```
 
-Windows (PowerShell):
-```powershell
-irm https://raw.githubusercontent.com/DikDns/upi-rpl-laporan-magang/main/install.ps1 | iex
-```
+Runtime Python (`python-docx`, `pdfplumber`, `Pillow`) di-bootstrap otomatis ke `~/.rpl-magang/venv` saat pertama kali dipakai — tidak perlu installer terpisah atau restart agent.
 
-Abis install, restart Claude Code dulu ya biar skillnya nongol.
+> 💡 Tetap periksa hasil DOCX sebelum dikumpulkan. Detail batasan ada di [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
-> 🧪 Ini **release candidate** (rc.1). Udah jalan dan udah gw tes pake pedoman RPL UPI Cibiru Versi ke-6 di skenario nyata (peran Test Engineer), tapi belum dites buat semua skenario. Jadi tetep cek hasil DOCX-nya dulu sebelum dikumpulin, jangan main kirim aja. Detail batasannya ada di [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+## Workflows
 
-## Skills
+Semua alur tergabung dalam satu skill unified (`rpl-magang`):
 
-| Skill | Buat apa |
-|-------|----------|
-| `/rpl-magang:init` | Jalanin ini dulu, sekali aja. Dia baca PDF pedoman lu, ambil struktur bab, format, sama komponen penilaian. Lu review, terus disimpen. **Bonus: dia juga otomatis bikin skill per bab** (lihat di bawah). |
-| `/rpl-magang:logbook` | Bikin logbook mingguan atau dua mingguan (Catatan Harian & Kehadiran) jadi DOCX. Bisa satuan, batch, atau import dari file lama. |
-| `/rpl-magang:laporan` | Nulis **front matter** laporan: `cover`, `lembar-pengesahan`, `kata-pengantar`. Panggil dengan section-nya, mis. `/rpl-magang:laporan cover`. |
-| `/rpl-magang:laporan-bab-1` … `-bab-4` | **Digenerate otomatis pas `init`** — satu skill per bab, ngikut struktur & sub-section pedoman lu (jadi jumlahnya bisa beda kalau pedoman lu beda). Nuntun nulis tiap bab + ngingетin sisi RPL/SE sama sitasi APA. |
-| `/rpl-magang:laporan-compile` | Gabungin semua section `.md` (front matter + bab) jadi satu DOCX lengkap — DAFTAR ISI otomatis, nomor halaman Roman/Arabic, bisa sekalian ekspor ODT/PDF. |
-| `/rpl-magang:pks` | Bikin PKS dari template resmi. Yang diisi cuma bagian mitranya doang. |
-| `/rpl-magang:penilaian-penyelia` | Bikin Lembar Penilaian Penyelia sesuai pedoman. Kosong buat diisi tangan, atau bisa prefill nilai dulu. Siap cetak. |
-
-> ⚠️ Skill `laporan-bab-*` baru nongol **setelah lu jalanin `init`** (dia digenerate dari pedoman lu), terus **restart Claude Code**. Sebelum init, skill itu belum ada.
-
-Urutannya simpel: `init` sekali → `logbook` tiap minggu → `laporan` (front matter) → `laporan-bab-1..N` per bab → `laporan-compile` → `pks` / `penilaian-penyelia`.
-
-## How It Works
-
-Semua ngikut pedoman lu. Pas `init`, plugin baca PDF pedoman, terus ambil struktur bab, aturan format (font, margin, spasi, gaya kutipan), sama komponen penilaian. Lu cek dulu bener apa engga, baru disimpen. Skill yang lain tinggal pake data ini, jadi gausah ngetik ulang.
-
-`init` juga **bikin skill per bab otomatis** (`laporan-bab-1`, `-bab-2`, …) langsung dari struktur pedoman lu. Jadi sub-section tiap bab (mis. Latar Belakang, Tujuan, dst) udah ke-set sesuai pedoman, bukan template generik. Makanya abis `init` lu mesti **restart Claude Code** dulu biar skill-skill bab itu nongol.
-
-Skillnya yang nanya, script Python yang bikin DOCX-nya. Tiap skill bakal nanya hal yang dibutuhin, lu jawab pake bahasa bebas aja santai, nanti dia yang rapihin jadi dokumen sesuai format kampus.
-
-Laporan yang keluar udah jadi, ga setengah-setengah:
-- Cover sama Lembar Pengesahan satu halaman penuh sesuai pedoman, ukuran font 12/10/12/14, lengkap sama logo UPI
-- Heading ngikut gaya kampus. BAB itu 14pt tebal di tengah, sub-bab 12pt tebal di kiri, warnanya hitam, bukan biru bawaan Word yang suka bikin laporan keliatan template banget itu
-- DAFTAR ISI, DAFTAR TABEL, sama DAFTAR GAMBAR digenerate otomatis (Word field) — kebaca pas dibuka di Word/LibreOffice
-- Mau nempel foto kegiatan? Tulis aja `![keterangan](path)`, nanti gambarnya masuk otomatis plus caption "Gambar X.Y". Tabel juga bisa dikasih caption "Tabel X.Y"
-- Sitasi & Daftar Pustaka format **APA** — klaim faktual ditandain biar lu kasih `(Penulis, Tahun)`, entri daftar pustaka otomatis hanging indent
-- KATA PENGANTAR, DAFTAR ISI, DAFTAR PUSTAKA, LAMPIRAN dibikin kayak judul bab
-- Kertasnya A4 portrait di semua halaman, margin sama font ngikut config
-- Output utama DOCX; bisa sekalian **ODT/PDF** kalau ada LibreOffice
-
-Sintaks markdown lengkap yang dikenali engine (italic, caption, blok tanda tangan, daftar pustaka) ada di [docs/KONVENSI_MARKDOWN.md](docs/KONVENSI_MARKDOWN.md).
-
-Buat PKS, plugin niru cara manual lu. Jadi bukan ngarang dari nol, tapi ngisi bagian kosong di template resmi. Semua pasal sama bagian UPI tetep sama persis, yang ganti cuma data mitra sama tanggal. Mirip lu ganti bagian yang distabilo kuning, cuma ini otomatis.
-
-## Why
-
-Laporan magang kampus tuh ribet parah formatnya. Ukuran font beda-beda tiap baris, struktur bab baku, cover wajib satu halaman, PKS-nya legal jadi pasalnya gaboleh diutak-atik. Ngerjain manual? Gampang banget typo, format geser, atau malah lupa bagian wajib kayak Lembar Pengesahan, which is fatal banget pas dicek dosen.
-
-Plugin ini ngurus bagian ribetnya, biar lu bisa fokus ke isi. Yang penting dinilai kan sisi RPL atau software engineering-nya, bukan rapihnya margin.
+| Subcommand / Intent | Buat apa |
+|---------------------|----------|
+| `init` | Jalanin sekali di awal. Baca PDF pedoman, ekstrak struktur bab, format, komponen penilaian, dan simpan ke `~/.rpl-magang/config.json`. |
+| `logbook` | Bikin logbook mingguan / dua mingguan (*Catatan Harian & Kehadiran*) jadi DOCX. Mendukung mode satuan, batch, dan import PDF/catatan (termasuk ekstraksi link ClickUp, GitLab, GitHub, Jira, Linear, Notion, Figma, Google Docs). |
+| `cover`, `lembar-pengesahan`, `kata-pengantar`, `daftar-pustaka`, `lampiran` | Tulis section front matter & back matter laporan sebagai draft `.md`. |
+| `bab <N>` | Tulis bab apa pun secara dinamis (`bab 1`, `bab 2`, `bab 3`, `bab 4`, ... hingga `bab 12`) langsung mengikuti struktur pedoman di `config.json` — tanpa perlu generate skill baru atau restart. Mengingatkan sisi RPL/SE dan sitasi APA. |
+| `compile` | Gabung semua section `.md` jadi satu DOCX A4 lengkap — DAFTAR ISI/TABEL/GAMBAR otomatis, nomor halaman Romawi/Arabic, bisa ekspor ODT/PDF opsional via LibreOffice. |
+| `pks` | Isi template resmi PKS UPI (hanya data mitra + tanggal; dukung `date_iso` konversi terbilang otomatis). Semua pasal dan bagian UPI tetap verbatim. |
+| `penilaian` | Bikin *Lembar Penilaian Penyelia* sesuai pedoman — kosong buat diisi tangan atau prefilled dengan hitung Jumlah & Rata-rata otomatis. |
+| `doctor` | Cek kesehatan runtime Python, dependensi, config, dan LibreOffice (read-only). |
+| *(tanpa argumen)* | Tampilkan status dashboard: kondisi config, identitas tersimpan, progress draft bab, dan langkah selanjutnya. |
 
 ## Examples
 
-### Alur kerja laporan
+### Claude Code
 
-```
-1. /rpl-magang:init                  # sekali aja, arahin ke PDF pedoman
-   # (restart Claude Code biar skill laporan-bab-* nongol)
-2. /rpl-magang:logbook               # logbook tiap minggu (paralel sama nulis laporan)
-3. /rpl-magang:laporan cover         # front matter
-   /rpl-magang:laporan lembar-pengesahan
-   /rpl-magang:laporan kata-pengantar
-4. /rpl-magang:laporan-bab-1         # tulis bab satu-satu (skill digenerate pas init)
-   /rpl-magang:laporan-bab-2
-   /rpl-magang:laporan-bab-3
-   /rpl-magang:laporan-bab-4
-5. /rpl-magang:laporan-compile       # gabung jadi satu DOCX lengkap (+ ODT/PDF opsional)
-6. /rpl-magang:pks                   # bikin PKS
+```text
+/rpl-magang init ~/Downloads/Pedoman_MBKM.pdf
+/rpl-magang logbook
+/rpl-magang cover
+/rpl-magang bab 1
+/rpl-magang compile
+/rpl-magang pks
+/rpl-magang penilaian
+/rpl-magang doctor
 ```
 
-### Skills lainnya
+### Codex
 
+```text
+$rpl-magang init ~/Downloads/Pedoman_MBKM.pdf
+$rpl-magang bab 3
+$rpl-magang compile
 ```
-/rpl-magang:logbook                  # buat logbook mingguan kapan aja
-/rpl-magang:pks                      # buat PKS, bisa dipanggil mandiri
-/rpl-magang:penilaian-penyelia       # generate lembar penilaian dari penyelia (siap cetak)
+
+### Natural Language (Claude Code, Codex, Cursor, Antigravity)
+
+```text
+"Tolong setup rpl-magang pakai pedoman di ~/Downloads/Pedoman_MBKM.pdf"
+"Bikinin logbook minggu ke-4 dari catatan ini..."
+"Bantu tulis Bab 3 laporan magang saya"
+"Compile semua draft di ./laporan-draft jadi Laporan_MBKM.docx dan PDF"
+"Buatkan PKS untuk PT Contoh Teknologi tanggal 2026-06-01"
 ```
+
+## How It Works
+
+1. **Bootstrap otomatis**: `scripts/bootstrap.py` membuat virtual environment terisolasi di `~/.rpl-magang/venv` (bisa di-override lewat `RPL_MAGANG_HOME`) dan menginstall dependensi. Jika kamu punya config lama dari `~/.claude/magang-tools/config.json`, config tersebut tetap terbaca otomatis.
+2. **Satu skill, banyak referensi**: `skills/rpl-magang/SKILL.md` merutekan permintaan ke panduan spesifik di `skills/rpl-magang/references/`.
+3. **Engine Python teruji**: Script generator di `skills/rpl-magang/scripts/` menghasilkan DOCX A4 sesuai standar kampus:
+   - Cover dan Lembar Pengesahan satu halaman penuh lengkap dengan logo UPI dan `program_subtitle` yang dapat dikonfigurasi.
+   - Heading hitam bergaya kampus (BAB 14pt tengah, sub-bab 12pt kiri) yang terbaca oleh Word TOC.
+   - Nomor halaman tepat: cover tanpa nomor, front matter Romawi kecil (`i, ii, ...`), body mulai `1` (`w:pgNumType w:fmt="decimal" w:start="1"`).
+   - Caption `SEQ` per bab (`\s 1`), blok kode (` ``` ` / ` ~~~ `), tabel fixed-layout, gambar otomatis disesuaikan dengan Pillow (tidak *upscale* foto kecil, tinggi potret maks 16cm), blok tanda tangan `[SIGN]` pas di 14cm, dan daftar pustaka APA hanging indent.
+
+Sintaks Markdown lengkap yang didukung compiler ada di [skills/rpl-magang/references/markdown-conventions.md](skills/rpl-magang/references/markdown-conventions.md).
 
 ## Dependencies
 
-- Python 3.9 ke atas. Library `python-docx`, `pdfplumber`, `Pillow` keinstall otomatis, gausah mikir
-- Claude Code
-- `curl` (macOS/Linux) atau PowerShell 5+ (Windows)
-- **LibreOffice** — opsional, cuma kalau lu mau output ODT/PDF (`laporan-compile`). Tanpa ini tetep dapet DOCX
+- **Python 3.9+** (`python-docx`, `pdfplumber`, `Pillow` terinstall otomatis di venv oleh `bootstrap.py`)
+- **Node.js / `npx`** — hanya untuk instalasi lewat `npx skills add`
+- **LibreOffice** — opsional, hanya bila ingin ekspor ODT/PDF pada `compile`
 
 ## Docs
 
 | Dokumen | Isinya |
 |---------|--------|
-| [docs/KONVENSI_MARKDOWN.md](docs/KONVENSI_MARKDOWN.md) | Sintaks markdown yang dikenali engine (italic, caption gambar/tabel, blok tanda tangan, daftar pustaka) |
-| [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) | Batasan rilis, apa yang belum dites dan mesti hati-hati |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Cara lapor bug sama setup buat ngoprek |
-| [CHANGELOG.md](CHANGELOG.md) | Apa aja yang berubah tiap rilis |
-
-## Uninstall
-
-```bash
-./uninstall.sh
-```
+| [skills/rpl-magang/SKILL.md](skills/rpl-magang/SKILL.md) | Definisi Agent Skill utama & tabel routing |
+| [skills/rpl-magang/references/markdown-conventions.md](skills/rpl-magang/references/markdown-conventions.md) | Sintaks Markdown yang dikenali engine laporan |
+| [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) | Batasan rilis v1.0.0 dan hal yang perlu dicek manual |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Cara lapor bug, setup dev, dan menjalankan test |
+| [CHANGELOG.md](CHANGELOG.md) | Riwayat perubahan tiap versi |
 
 ## License
 
