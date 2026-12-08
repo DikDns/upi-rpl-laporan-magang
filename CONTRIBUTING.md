@@ -1,44 +1,51 @@
 # Berkontribusi
 
-Makasih udah mau bantu! Proyek ini **release candidate** — laporan bug &
-masukan sangat dihargai.
+Nemu bug, pake pedoman edisi baru, atau mau kirim pull request? Gas aja.
 
-## Lapor bug / minta fitur
-Buka [issue](https://github.com/DikDns/upi-rpl-laporan-magang/issues).
-Untuk bug, sertakan:
-- Versi pedoman yang dipakai
-- Skill + langkah yang dijalankan
-- Yang diharapkan vs yang terjadi
-- Kalau bisa: file DOCX hasil + PDF pedoman (sensor data pribadi)
+## Lapor bug atau request fitur
 
-## Setup development
+Buka [issue](https://github.com/DikDns/upi-rpl-laporan-magang/issues) dan sertain:
+
+- Versi pedoman yang lu pake
+- Perintah sama langkah yang dijalanin
+- Yang diharapin vs yang kejadian
+- Contoh DOCX atau PDF pedoman (sensor data pribadi dulu)
+
+## Setup lokal
+
 ```bash
 git clone https://github.com/DikDns/upi-rpl-laporan-magang
 cd upi-rpl-laporan-magang
-./install.sh          # deteksi repo lokal, install dari sini
+npx skills add .
 ```
-Restart Claude Code → skill aktif sebagai `/rpl-magang:*`.
 
 ### Struktur repo
-```
-.claude-plugin/   metadata plugin + marketplace
-skills/*/SKILL.md alur tiap skill (Claude-driven)
-scripts/*.py      mesin generate DOCX (python-docx)
-templates/        template PKS resmi (tokenized)
-install.sh/.ps1   installer + registrasi (cache, marketplace, settings)
+
+```text
+skills/rpl-magang/
+  SKILL.md            router skill sama aturan bersama
+  references/         panduan tiap workflow (init, logbook, laporan, pks, penilaian)
+  scripts/            script Python (common, bootstrap, init, generator DOCX)
+  assets/             logo UPI sama template PKS
+  requirements.txt    dependencies Python
+tests/                test suite offline (pytest)
+.github/workflows/    CI GitHub Actions (Linux & Windows, Python 3.9 & 3.12)
 ```
 
-### Alur kerja
-- **Skill** (`SKILL.md`) = orkestrasi percakapan; **script** = generate DOCX.
-- Edit script di `scripts/`, lalu sync ke `~/.claude/magang-tools/scripts/`
-  untuk uji cepat (atau jalankan `./install.sh` ulang).
-- Uji generator langsung: `~/.claude/magang-tools/venv/bin/python
-  scripts/generate_*.py --help`.
-- Selalu verifikasi DOCX hasil sebelum commit (lihat `KNOWN_LIMITATIONS.md`).
+### Jalanin test
+
+```bash
+python3 skills/rpl-magang/scripts/bootstrap.py --home /tmp/rpl-dev
+/tmp/rpl-dev/venv/bin/python -m pip install pytest
+/tmp/rpl-dev/venv/bin/python -m pytest -v
+```
+
+Di Windows PowerShell, ganti `bin/python` jadi `Scripts/python.exe`.
 
 ## Commit
-Conventional Commits (`feat:`, `fix:`, `docs:`, …), subjek ringkas,
-jelaskan *why* di body kalau tidak obvious.
+
+Pake Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`). Subjek singkat aja, jelasin alasannya di body kalau ga keliatan langsung dari diff.
 
 ## Lisensi
-Kontribusi tunduk pada lisensi [MIT](LICENSE).
+
+Kontribusi ngikut lisensi [MIT](LICENSE).

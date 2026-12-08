@@ -1,54 +1,34 @@
-# Batasan yang Diketahui (Release Candidate)
+# Known limitations
 
-> Status: **`1.0.0-rc.1`** — fungsional, tapi belum diuji menyeluruh.
-> Selalu **periksa hasil DOCX secara manual** sebelum dikumpulkan.
+> [!WARNING]
+> Status: `1.0.0`. Tetap cek hasil DOCX secara manual sebelum dikumpulin.
 
-Skill ini sudah diuji pada **pedoman RPL UPI Cibiru "Versi ke-6 MBKM/P3NK"**
-dan satu set data contoh. Hal-hal berikut **belum diuji / berpotensi
-bermasalah**:
+Skill ini udah dites pake pedoman RPL UPI Cibiru Versi ke-6 (MBKM/P3NK) dan test suite offline lintas OS. Beberapa hal di bawah masih perlu lu perhatiin.
 
 ## Parsing pedoman (`init`)
-- Hanya divalidasi pada pedoman Versi ke-6. **Versi pedoman lain** atau
-  format PDF berbeda bisa salah parse — selalu cek di Step 4 review.
-- PDF hasil scan / berbasis gambar (tanpa teks) **tidak bisa diparse**
-  (jatuh ke fallback manual).
-- Komponen penilaian & struktur bab diekstrak heuristik; review wajib.
 
-## Laporan (`laporan`)
-- Distribusi vertikal cover & lembar pengesahan memakai jarak tetap yang
-  ditune untuk A4 — pada konten/nama yang sangat panjang bisa bergeser.
-- Gambar dipaksa selebar 14cm; **foto kecil bisa pecah**, foto portрait
-  tinggi bisa makan banyak ruang vertikal.
-- Penomoran "Gambar X.Y" berbasis nama file section (bab3 → 3.x); section
-  dengan nama tak lazim memakai penomoran berurutan biasa.
-- Skenario peran magang **non-coding** (admin, desain, QA) hanya didukung
-  lewat reminder RPL — kualitas akhir tetap tergantung input mahasiswa.
+- Ekstraktor PDF divalidasi di pedoman Versi ke-6. Kalau pedoman lu edisi lain atau format PDF-nya beda, hasil parse bisa meleset. Selalu cek di Step 4 review sebelum disimpan.
+- PDF hasil scan tanpa teks ga bisa diparse otomatis dan langsung jatuh ke input manual (exit code `2`).
+- Komponen penilaian sama struktur bab diambil secara heuristik, jadi koreksi dulu kalau ada yang aneh.
+
+## Laporan (`laporan` dan `compile`)
+
+- Jarak vertikal di cover sama lembar pengesahan pake spasi tetap buat kertas A4. Kalau nama atau judul kepanjangan, posisinya bisa agak geser.
+- Penomoran `Gambar B.N` dan `Tabel B.N` ngikut nama file (`bab3.md` jadi `3.x`, `lampiran.md` jadi `L.x`). File di luar pola itu pake nomor urut biasa.
+- Buat peran magang non-coding (admin, desain, QA, ops), skill kasih reminder sisi RPL-nya, tapi kualitas akhirnya tetap tergantung input lu.
 
 ## PKS (`pks`)
-- Pengisian terikat pada **token di template bawaan** (diturunkan dari
-  "Cth. PKS atau MoU.docx"). Jika template resmi direvisi dengan tata
-  letak berbeda, token perlu dipetakan ulang.
-- Tanggal terbilang **diketik manual** — tidak ada validasi/konversi
-  otomatis dari tanggal numerik.
 
-## Field Word & output (compile)
-- DAFTAR ISI, DAFTAR TABEL/GAMBAR, caption, dan nomor halaman pakai **field
-  Word** (TOC/SEQ). Engine sudah set `updateFields=true`, jadi field
-  ter-update saat file dibuka pertama kali di **Word/LibreOffice**. Kalau
-  belum keisi, buka & "Update Field" (atau ekspor PDF) sekali.
-- Di **Google Docs murni**, DAFTAR ISI tampil native, tapi
-  table-of-figures/tables hanya snapshot — buka/Update sekali di
-  LibreOffice/Word, atau ekspor PDF, biar nomornya pasti benar.
-- Output tambahan **ODT/PDF** (`--also`) butuh **LibreOffice** terpasang;
-  kalau tidak ada, hanya `.docx` yang dibuat. Default `--also` = `odt` saja.
+- Pengisian PKS ngandelin placeholder `{{TOKEN}}` di template bawaan (`skills/rpl-magang/assets/pks_template.docx`). Kalau kampus ganti format template resmi, pake `--template` atau update tokennya.
+- Bagian PIHAK KESATU (UPI) fix di template bawaan. Kalau pejabat penandatangan ganti, pake `--template` dengan file yang udah lu ubah.
+- Logo instansi sama nomor dokumen (`NOMOR: ___`) tetap lu isi manual setelah DOCX jadi.
 
-## Lingkungan
-- Diuji di **macOS**. Path Linux seharusnya sama; **Windows (PowerShell)**
-  belum diuji end-to-end.
-- Butuh **Python 3.9+** dengan `python-docx`, `pdfplumber`, `Pillow`.
-- Untuk ekspor ODT/PDF: **LibreOffice** (opsional).
+## Field Word dan export
 
-## Cara melapor
-Temukan bug? Buka issue di
-<https://github.com/DikDns/upi-rpl-laporan-magang/issues> — sertakan versi
-pedoman, langkah, dan (kalau bisa) DOCX hasilnya.
+- DAFTAR ISI, DAFTAR TABEL, DAFTAR GAMBAR, caption `SEQ`, sama nomor halaman pake field Word (`updateFields=true`). Word sama LibreOffice Writer auto-refresh pas dibuka; kalau belum keisi, klik kanan terus pilih Update Field.
+- Di Google Docs murni, DAFTAR ISI tampil native, tapi daftar tabel dan gambar cuma snapshot. Update sekali di Word/LibreOffice atau export ke PDF biar nomor halamannya pas.
+- Export ODT dan PDF (`--also`) butuh LibreOffice. Tanpa LibreOffice, compiler cuma bikin `.docx`.
+
+## Lapor bug
+
+Buka issue di <https://github.com/DikDns/upi-rpl-laporan-magang/issues>. Sertain versi pedoman, perintah yang lu jalanin, sama contoh DOCX-nya kalau bisa.

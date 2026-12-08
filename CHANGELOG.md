@@ -4,6 +4,34 @@ Semua perubahan penting pada proyek ini dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/),
 dan proyek ini memakai [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-08
+
+Rilis stabil pertama. Migrasi ke satu skill mandiri di `skills/rpl-magang/` yang diinstall pake `npx skills` (works di Claude Code, Codex, Cursor, Antigravity CLI, Linux, macOS, dan Windows), plus fix bug P0/P1 di generator dan test suite offline penuh.
+
+### Added
+
+- Skill mandiri di `skills/rpl-magang/` (`SKILL.md`, 8 panduan workflow di `references/`, `assets/upi-logo.png`, `assets/pks_template.docx`, `requirements.txt` dengan upper bounds) buat install lewat `npx skills add DikDns/upi-rpl-laporan-magang`.
+- `skills/rpl-magang/scripts/common.py` buat helper lintas OS (`RPL_MAGANG_HOME` / `~/.rpl-magang` dengan fallback baca `~/.claude/magang-tools/config.json`, helper DOCX bersama, sama `date_to_terbilang_id`).
+- `skills/rpl-magang/scripts/bootstrap.py` buat bikin venv Python 3.9+ otomatis, cek environment pake `--check`, sama deteksi LibreOffice di Linux, macOS, dan Windows.
+- Penulisan bab dinamis di `references/laporan-bab.md` yang baca struktur bab langsung dari `config.json` (gantiin `generate_bab_skills.py`, gausah restart agent).
+- Konversi tanggal terbilang otomatis di `generate_pks.py` dari field `date_iso` (`YYYY-MM-DD`), override manual tetap jalan.
+- Support fenced code block (` ``` ` dan ` ~~~ `) di `generate_laporan.py` biar komentar `#` sama tanda `|` di dalam kode ga salah kebaca jadi heading atau tabel.
+- Test suite offline `pytest` di `tests/` sama GitHub Actions CI di `.github/workflows/ci.yml` (`ubuntu-latest` & `windows-latest`, Python `3.9` & `3.12`).
+
+### Fixed
+
+- `generate_laporan.py`: reset nomor halaman body ke desimal mulai `1`, fix footer front matter kalau `cover.md` ga ada, tambah `\s 1` di field caption `SEQ`, urutin `bab1..bab12` secara numerik sebelum `daftar-pustaka` dan `lampiran`, hapus duplikat awalan `BAB` di heading, jaga parser pipe table biar `|` di prosa biasa ga jadi tabel, skala gambar pake Pillow dengan orientasi EXIF dan lebar area cetak dinamis (tinggi maks 16 cm), sesuaikan lebar blok `[SIGN]` jadi 14 cm, scan `lampiran*.md` di `scan_has_tables`/`scan_has_images`, fix deteksi LibreOffice Windows, URI profil `Path.as_uri()`, cleanup folder temp, paksa ekstensi `.docx`, dan bikin parent dir otomatis.
+- `init_pedoman.py`: tambah `from __future__ import annotations` buat Python 3.9, pisah error `pdfplumber_not_installed` (exit code `3`) dari `pdf_parse_failed` (exit code `2`), perluas angka Romawi sampe `XII`, dan tambah `program_subtitle`.
+- `generate_logbook.py`: support `**bold**`, aman buat nilai `None`, hilangin `()` kosong pas `periode` kosong, dan bikin parent dir otomatis.
+- `generate_penilaian.py`: render `posisi_penyelia` di blok tanda tangan, support `program_subtitle` dari config, aman buat nilai `None`, dan bikin parent dir otomatis.
+- `generate_pks.py`: hapus 13 sisa `<w:highlight w:val="yellow"/>` di `pks_template.docx`, ganti token di body, tabel bersarang, header/footer, dan split-run pake deduplikasi elemen `lxml` langsung, plus balikin `replaced_count` sama `warnings`.
+- `extract_pdf_links.py`: tambah klasifikasi link buat `github`, `jira`, `linear`, `notion`, dan `figma`, plus handle kurung ter-escape `\(` `\)` di URI PDF.
+- Bersihin typo karakter Cyrillic di `README.md` dan `KNOWN_LIMITATIONS.md`.
+
+### Removed
+
+- `install.sh`, `install.ps1`, `uninstall.sh`, `.claude-plugin/`, `generate_bab_skills.py`, `.planning/codebase/`, folder root `scripts/`, `assets/`, `templates/`, `docs/`, sama folder skill lama `skills/{init,laporan,laporan-compile,logbook,penilaian-penyelia,pks}/`.
+
 ## [1.0.0-rc.1] — 2026-06-12
 
 Rilis perbaikan mesin compile laporan setelah uji pemakaian nyata (peran Test
@@ -15,22 +43,18 @@ letak A4 konsisten, sitasi APA, dan output multi-format.
 - `init` now extracts `penilaian_penyelia` indicators from the pedoman into config (with a pedoman-v6 default fallback for existing configs).
 - **Output multi-format** via LibreOffice — `--also odt` (default) / `--also pdf` menghasilkan ODT/PDF di samping DOCX. Tahan path berisi spasi (convert lewat tempdir tanpa spasi).
 - **Sitasi APA & Daftar Pustaka** — skill `laporan` Step 5: setiap klaim faktual butuh in-text `(Penulis, Tahun)` + entri `daftar-pustaka.md`; section `daftar-pustaka` otomatis hanging indent (APA-7). Bab skills sekarang mengingatkan klaim yang belum tersitasi.
-- **Konvensi markdown baru** yang didukung engine: `_italic_`, caption tabel `Tabel: <judul>` (→ DAFTAR TABEL), dan blok tanda tangan `[SIGN] … [/SIGN]`. Didokumentasikan di `docs/KONVENSI_MARKDOWN.md`.
+- **Konvensi markdown baru** yang didukung engine: `_italic_`, caption tabel `Tabel: <judul>` (→ DAFTAR TABEL), dan blok tanda tangan `[SIGN] … [/SIGN]`.
 
 ### Fixed
-- **A4 + PORTRAIT di semua section.** Section break setelah cover sebelumnya ter-render Letter/landscape karena `sectPr` tanpa `pgSz`/`pgMar`; sekarang semua `doc.sections` dipaksa A4 portrait + margin dari config.
-- **DAFTAR ISI/TABEL/GAMBAR tidak lagi kosong.** Heading kini memakai Word Heading styles (bukan paragraf bold biasa), front-matter title jadi Heading 1, field TOC well-formed (`fldChar separate` + placeholder), dan `updateFields=true` → Word/LibreOffice auto-update saat dibuka.
-- **Judul bab "BAB I … IV"** dirender dua baris terpusat (Roman + judul) dalam satu Heading 1.
-- **Italic `_..._`** kini ter-parse (sebelumnya tampil literal dengan underscore).
-- **Caption gambar & tabel via field SEQ** (style "Caption", prefix per-bab "Gambar/Tabel B.N"), warna dipaksa hitam (sebelumnya angka jadi biru saat field di-update). DAFTAR TABEL/GAMBAR muncul hanya jika ada caption-nya.
-- **Hanya section dikenal yang di-compile** (`^bab\d+$` + front/back-matter) — Logbook, PKS, lampiran milik penulis tidak ikut ter-compile otomatis.
-- **Numbered list** dirender manual dengan hanging indent dan **restart per list** (dulu satu counter global bikin Bab IV mulai dari angka besar).
+- **A4 + PORTRAIT di semua section.**
+- **DAFTAR ISI/TABEL/GAMBAR tidak lagi kosong.**
+- **Judul bab "BAB I … IV"** dirender dua baris terpusat dalam satu Heading 1.
+- **Italic `_..._`** kini ter-parse.
+- **Caption gambar & tabel via field SEQ** warna dipaksa hitam.
+- **Hanya section dikenal yang di-compile**.
+- **Numbered list** restart per list.
 - **Paragraf justify**; **Daftar Pustaka** hanging indent (APA).
-- **Lembar Pengesahan & blok tanda tangan** memakai tabel borderless (label | `:` | value) — titik dua sejajar di font proporsional.
-
-### Docs
-- README: dokumentasikan skill `laporan-bab-*` yang digenerate otomatis saat `init`, skill `laporan-compile`, dan `penilaian-penyelia`; perbaiki contoh alur kerja yang masih memakai sintaks lama (`laporan bab1` / `laporan compile`); tambah catatan output ODT/PDF, sitasi APA, dan dependensi LibreOffice opsional.
-- `docs/KONVENSI_MARKDOWN.md`: referensi sintaks markdown engine untuk penulis.
+- **Lembar Pengesahan & blok tanda tangan** memakai tabel borderless.
 
 ## [1.0.0-beta.2] — 2026-06-01
 
@@ -39,71 +63,18 @@ magang). Fokus: **bug tata letak tabel yang sistemik** + dukungan logbook
 yang sesuai praktik (per-pekan, bullet, istilah teknis).
 
 ### Fixed
-- **Lebar kolom tabel kini dihormati Word.** Jumlah lebar kolom logbook
-  sebelumnya 17cm melebihi area cetak (A4 − margin kiri 4 − kanan 3 = 14cm),
-  sehingga Word membuang lebar dan meratakan semua kolom (No/Tanggal ikut
-  melebar, Uraian jadi sempit). Sekarang dipasang `tblLayout=fixed` +
-  `tblGrid` eksplisit dan total lebar dibatasi ≤ area cetak.
-  → audit `generate_laporan.py` (tabel Jadwal Kegiatan Bab II & Teknologi
-  Bab III) untuk bug yang sama.
-- **Titik dua blok identitas logbook kini sejajar.** Dulu memakai padding
-  spasi `f"{label:<20}: "` pada font proporsional (Arial) → tidak lurus.
-  Sekarang tabel borderless 3 kolom (label | `:` | value).
-- **Blok tanda tangan logbook** dari 6 baris (4 baris kosong mubazir) → 3
-  baris dengan satu baris tinggi (~3cm) untuk menempel gambar tanda tangan.
+- **Lebar kolom tabel kini dihormati Word** (`tblLayout=fixed` + `tblGrid`).
+- **Titik dua blok identitas logbook kini sejajar.**
+- **Blok tanda tangan logbook** menjadi 3 baris dengan baris tinggi (~3cm).
 
 ### Added
-- **Logbook mode per-pekan** — satu baris = rentang tanggal satu pekan
-  (`weeks:[{label, periode, entries}]`); hari libur / tanggal merah otomatis
-  terlewati (hanya hari kerja yang ada yang ditulis).
-- **Bullet points per hari** (`items:[...]`) untuk hari dengan banyak
-  aktivitas, menggantikan satu blok teks.
-- **Rendering inline** di dalam sel: `*italic*` untuk istilah teknis/asing
-  dan `` `code` `` (monospace) untuk perintah/berkas.
-- **Enrich dari sumber data** — ekstraksi anotasi hyperlink dari PDF logbook,
-  lalu fetch detail via ClickUp (MCP) dan GitLab (`glab`) untuk menyusun
-  uraian otomatis (judul Merge Request, ID bug/task, status).
-- **Cache identitas mahasiswa** di `config.json` (diisi sekali saat `init`),
-  dipakai ulang lintas skill `laporan` / `logbook` / `pks` tanpa tanya ulang.
-
-### Changed
-- `generate_logbook.py` di-refactor: render tabel & blok tanda tangan
-  dipindah ke helper. **Backward-compatible** — input `entries` flat lama
-  (string `uraian_aktivitas`) tetap jalan.
+- **Logbook mode per-pekan**, **bullet points per hari**, **rendering inline**, **enrich dari sumber data**, dan **cache identitas mahasiswa** di `config.json`.
 
 ## [1.0.0-beta.1] — 2026-05-31
 
-Rilis **public beta** pertama. Empat skill lengkap, sudah diuji pada
-pedoman RPL UPI Cibiru "Versi ke-6 MBKM/P3NK", **belum diuji lintas
-skenario pengguna** (lihat `KNOWN_LIMITATIONS.md`).
+Rilis **public beta** pertama. Empat skill awal lengkap, diuji pada pedoman RPL UPI Cibiru "Versi ke-6 MBKM/P3NK".
 
-### Added
-- **`/rpl-magang:init`** — parsing pedoman PDF (struktur bab, formatting,
-  komponen penilaian, template logbook), review interaktif, simpan ke
-  `~/.claude/magang-tools/config.json`.
-  - Ekstraksi struktur dibatasi pada blok "Bagian Isi" resmi → bab/section
-    bersih tanpa kontaminasi nomor dari list lain.
-  - `rpl_emphasis` — pengingat menonjolkan sisi RPL/SE di tiap bab.
-  - `sections_flexible` — section bab III dianggap saran, bisa disesuaikan.
-  - `page_size: A4` default.
-- **`/rpl-magang:logbook`** — logbook mingguan/dua mingguan (Catatan Harian
-  & Kehadiran), mode single/batch/import, ekspor DOCX A4.
-- **`/rpl-magang:laporan`** — tulis laporan per bab + compile ke satu DOCX:
-  - Cover & Lembar Pengesahan full-page sesuai pedoman (ukuran font
-    12/10/12/14, logo UPI, blok institusi).
-  - Heading mengikuti konvensi kampus (H1 14pt center, H2/H3 12pt left,
-    hitam, bukan style biru bawaan Word).
-  - Dokumentasi gambar `![caption](path)` → embed 14pt + caption
-    ber-nomor otomatis "Gambar X.Y".
-  - KATA PENGANTAR / DAFTAR ISI / DAFTAR PUSTAKA / LAMPIRAN sebagai H1.
-  - Ukuran kertas A4, margin dari config (4/3/3/3).
-- **`/rpl-magang:pks`** — isi placeholder template PKS resmi (bukan
-  generate dari nol); PIHAK KESATU (UPI) + semua pasal tetap verbatim,
-  hanya PIHAK KEDUA (mitra) + tanggal yang diisi.
-- Installer `curl | bash` (macOS/Linux) & `irm | iex` (Windows) yang
-  mendaftarkan plugin penuh: cache, marketplace, `known_marketplaces.json`,
-  `settings.json` (`enabledPlugins` + `extraKnownMarketplaces`).
-
+[1.0.0]: https://github.com/DikDns/upi-rpl-laporan-magang/releases/tag/v1.0.0
 [1.0.0-rc.1]: https://github.com/DikDns/upi-rpl-laporan-magang/releases/tag/v1.0.0-rc.1
 [1.0.0-beta.2]: https://github.com/DikDns/upi-rpl-laporan-magang/releases/tag/v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/DikDns/upi-rpl-laporan-magang/releases/tag/v1.0.0-beta.1
