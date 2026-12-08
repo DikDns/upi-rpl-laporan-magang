@@ -6,28 +6,31 @@ dan proyek ini memakai [Semantic Versioning](https://semver.org/).
 
 ## [1.0.0] - 2026-12-08
 
-Rilis stabil pertama. Migrasi ke satu skill di `skills/rpl-magang/` yang dipasang lewat `npx skills` (jalan di Claude Code, Codex, Cursor, Antigravity, Linux, macOS, dan Windows), disertai perbaikan bug P0/P1 pada generator dan test suite offline penuh.
+Rilis stabil pertama. Migrasi ke satu skill mandiri di `skills/rpl-magang/` yang diinstall pake `npx skills` (works di Claude Code, Codex, Cursor, Antigravity CLI, Linux, macOS, dan Windows), plus fix bug P0/P1 di generator dan test suite offline penuh.
 
 ### Added
-- Skill mandiri di `skills/rpl-magang/` (`SKILL.md`, 8 panduan workflow di `references/`, `assets/upi-logo.png`, `assets/pks_template.docx`, dan `requirements.txt` dengan upper bounds) untuk instalasi lewat `npx skills add DikDns/upi-rpl-laporan-magang`.
-- `skills/rpl-magang/scripts/common.py` untuk helper lintas OS (`RPL_MAGANG_HOME` / `~/.rpl-magang` dengan fallback baca `~/.claude/magang-tools/config.json`, helper DOCX bersama, dan `date_to_terbilang_id`).
-- `skills/rpl-magang/scripts/bootstrap.py` untuk membuat venv Python 3.9+ otomatis, mengecek lingkungan lewat `--check`, dan mendeteksi LibreOffice di Linux, macOS, dan Windows.
-- Penulisan bab dinamis di `references/laporan-bab.md` yang membaca struktur bab langsung dari `config.json` (menggantikan `generate_bab_skills.py`, tanpa restart agent).
-- Konversi tanggal terbilang otomatis di `generate_pks.py` dari field `date_iso` (`YYYY-MM-DD`), tetap mendukung override manual.
-- Dukungan fenced code block (` ``` ` dan ` ~~~ `) di `generate_laporan.py` agar komentar `#` dan karakter `|` di dalam kode tidak salah dibaca sebagai heading atau tabel.
-- Test suite offline `pytest` di `tests/` dan GitHub Actions CI di `.github/workflows/ci.yml` (`ubuntu-latest` dan `windows-latest`, Python `3.9` dan `3.12`).
+
+- Skill mandiri di `skills/rpl-magang/` (`SKILL.md`, 8 panduan workflow di `references/`, `assets/upi-logo.png`, `assets/pks_template.docx`, `requirements.txt` dengan upper bounds) buat install lewat `npx skills add DikDns/upi-rpl-laporan-magang`.
+- `skills/rpl-magang/scripts/common.py` buat helper lintas OS (`RPL_MAGANG_HOME` / `~/.rpl-magang` dengan fallback baca `~/.claude/magang-tools/config.json`, helper DOCX bersama, sama `date_to_terbilang_id`).
+- `skills/rpl-magang/scripts/bootstrap.py` buat bikin venv Python 3.9+ otomatis, cek environment pake `--check`, sama deteksi LibreOffice di Linux, macOS, dan Windows.
+- Penulisan bab dinamis di `references/laporan-bab.md` yang baca struktur bab langsung dari `config.json` (gantiin `generate_bab_skills.py`, gausah restart agent).
+- Konversi tanggal terbilang otomatis di `generate_pks.py` dari field `date_iso` (`YYYY-MM-DD`), override manual tetap jalan.
+- Support fenced code block (` ``` ` dan ` ~~~ `) di `generate_laporan.py` biar komentar `#` sama tanda `|` di dalam kode ga salah kebaca jadi heading atau tabel.
+- Test suite offline `pytest` di `tests/` sama GitHub Actions CI di `.github/workflows/ci.yml` (`ubuntu-latest` & `windows-latest`, Python `3.9` & `3.12`).
 
 ### Fixed
-- `generate_laporan.py`: reset nomor halaman body ke desimal mulai `1`, perbaiki footer front matter saat `cover.md` tidak ada, tambah `\s 1` pada field caption `SEQ`, urutkan `bab1..bab12` secara numerik sebelum `daftar-pustaka` dan `lampiran`, bersihkan duplikasi awalan `BAB` di heading, jaga parser pipe table dari `|` di prosa biasa, skalakan gambar lewat Pillow dengan orientasi EXIF dan lebar area cetak dinamis (maks tinggi 16 cm), sesuaikan lebar blok `[SIGN]` menjadi 14 cm, pindai `lampiran*.md` pada `scan_has_tables`/`scan_has_images`, perbaiki deteksi LibreOffice Windows, URI profil `Path.as_uri()`, cleanup folder temp, paksa ekstensi `.docx`, dan buat parent dir otomatis.
-- `init_pedoman.py`: tambahkan `from __future__ import annotations` untuk kompatibilitas Python 3.9, pisahkan error `pdfplumber_not_installed` (exit code `3`) dari `pdf_parse_failed` (exit code `2`), perluas angka Romawi ke `I..XII`, dan tambahkan `program_subtitle`.
-- `generate_logbook.py`: dukung `**bold**`, tahan nilai `None`, hapus `()` kosong saat `periode` kosong, dan buat parent dir otomatis.
-- `generate_penilaian.py`: tampilkan `posisi_penyelia` pada blok tanda tangan, dukung `program_subtitle` dari config, tahan nilai `None`, dan buat parent dir otomatis.
-- `generate_pks.py`: hapus 13 sisa `<w:highlight w:val="yellow"/>` dari `pks_template.docx`, dukung penggantian token pada body, tabel bersarang, header/footer, dan split-run dengan deduplikasi elemen `lxml` langsung, serta kembalikan `replaced_count` dan `warnings`.
-- `extract_pdf_links.py`: perluas klasifikasi tautan ke `github`, `jira`, `linear`, `notion`, dan `figma`, serta tangani tanda kurung ter-escape `\(` `\)` di URI PDF.
-- Bersihkan typo karakter Cyrillic di `README.md` dan `KNOWN_LIMITATIONS.md`.
+
+- `generate_laporan.py`: reset nomor halaman body ke desimal mulai `1`, fix footer front matter kalau `cover.md` ga ada, tambah `\s 1` di field caption `SEQ`, urutin `bab1..bab12` secara numerik sebelum `daftar-pustaka` dan `lampiran`, hapus duplikat awalan `BAB` di heading, jaga parser pipe table biar `|` di prosa biasa ga jadi tabel, skala gambar pake Pillow dengan orientasi EXIF dan lebar area cetak dinamis (tinggi maks 16 cm), sesuaikan lebar blok `[SIGN]` jadi 14 cm, scan `lampiran*.md` di `scan_has_tables`/`scan_has_images`, fix deteksi LibreOffice Windows, URI profil `Path.as_uri()`, cleanup folder temp, paksa ekstensi `.docx`, dan bikin parent dir otomatis.
+- `init_pedoman.py`: tambah `from __future__ import annotations` buat Python 3.9, pisah error `pdfplumber_not_installed` (exit code `3`) dari `pdf_parse_failed` (exit code `2`), perluas angka Romawi sampe `XII`, dan tambah `program_subtitle`.
+- `generate_logbook.py`: support `**bold**`, aman buat nilai `None`, hilangin `()` kosong pas `periode` kosong, dan bikin parent dir otomatis.
+- `generate_penilaian.py`: render `posisi_penyelia` di blok tanda tangan, support `program_subtitle` dari config, aman buat nilai `None`, dan bikin parent dir otomatis.
+- `generate_pks.py`: hapus 13 sisa `<w:highlight w:val="yellow"/>` di `pks_template.docx`, ganti token di body, tabel bersarang, header/footer, dan split-run pake deduplikasi elemen `lxml` langsung, plus balikin `replaced_count` sama `warnings`.
+- `extract_pdf_links.py`: tambah klasifikasi link buat `github`, `jira`, `linear`, `notion`, dan `figma`, plus handle kurung ter-escape `\(` `\)` di URI PDF.
+- Bersihin typo karakter Cyrillic di `README.md` dan `KNOWN_LIMITATIONS.md`.
 
 ### Removed
-- `install.sh`, `install.ps1`, `uninstall.sh`, `.claude-plugin/`, `generate_bab_skills.py`, `.planning/codebase/`, direktori root `scripts/`, `assets/`, `templates/`, `docs/`, dan folder skill lama `skills/{init,laporan,laporan-compile,logbook,penilaian-penyelia,pks}/`.
+
+- `install.sh`, `install.ps1`, `uninstall.sh`, `.claude-plugin/`, `generate_bab_skills.py`, `.planning/codebase/`, folder root `scripts/`, `assets/`, `templates/`, `docs/`, sama folder skill lama `skills/{init,laporan,laporan-compile,logbook,penilaian-penyelia,pks}/`.
 
 ## [1.0.0-rc.1] — 2026-06-12
 

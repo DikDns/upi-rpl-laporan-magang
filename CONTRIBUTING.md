@@ -1,14 +1,15 @@
 # Berkontribusi
 
-Laporan bug, masukan pedoman edisi baru, dan pull request selalu terbuka.
+Nemu bug, pake pedoman edisi baru, atau mau kirim pull request? Gas aja.
 
-## Lapor bug atau minta fitur
+## Lapor bug atau request fitur
 
-Buka [issue](https://github.com/DikDns/upi-rpl-laporan-magang/issues) dan sertakan:
-- Versi pedoman yang dipakai
-- Perintah dan langkah yang dijalankan
-- Hasil yang diharapkan vs yang terjadi
-- Contoh DOCX atau PDF pedoman (sensor data pribadi lebih dulu)
+Buka [issue](https://github.com/DikDns/upi-rpl-laporan-magang/issues) dan sertain:
+
+- Versi pedoman yang lu pake
+- Perintah sama langkah yang dijalanin
+- Yang diharapin vs yang kejadian
+- Contoh DOCX atau PDF pedoman (sensor data pribadi dulu)
 
 ## Setup lokal
 
@@ -22,16 +23,16 @@ npx skills add .
 
 ```text
 skills/rpl-magang/
-  SKILL.md            router skill dan aturan bersama
+  SKILL.md            router skill sama aturan bersama
   references/         panduan tiap workflow (init, logbook, laporan, pks, penilaian)
   scripts/            script Python (common, bootstrap, init, generator DOCX)
-  assets/             logo UPI dan template PKS
-  requirements.txt    dependensi Python
+  assets/             logo UPI sama template PKS
+  requirements.txt    dependencies Python
 tests/                test suite offline (pytest)
 .github/workflows/    CI GitHub Actions (Linux & Windows, Python 3.9 & 3.12)
 ```
 
-### Menjalankan tes
+### Jalanin test
 
 ```bash
 python3 skills/rpl-magang/scripts/bootstrap.py --home /tmp/rpl-dev
@@ -39,12 +40,12 @@ python3 skills/rpl-magang/scripts/bootstrap.py --home /tmp/rpl-dev
 /tmp/rpl-dev/venv/bin/python -m pytest -v
 ```
 
-Di Windows PowerShell, ganti `bin/python` dengan `Scripts/python.exe`.
+Di Windows PowerShell, ganti `bin/python` jadi `Scripts/python.exe`.
 
 ## Commit
 
-Pakai Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`), subjek singkat, dan jelaskan alasan di body bila tidak jelas dari diff.
+Pake Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`). Subjek singkat aja, jelasin alasannya di body kalau ga keliatan langsung dari diff.
 
 ## Lisensi
 
-Kontribusi tunduk pada lisensi [MIT](LICENSE).
+Kontribusi ngikut lisensi [MIT](LICENSE).
