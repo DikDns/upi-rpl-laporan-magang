@@ -8,7 +8,7 @@ Skill buat anak RPL UPI Cibiru. Bikin logbook, laporan magang, PKS, sama lembar 
 
 Kasih PDF pedoman sekali doang, sisanya biar skill yang handle. Dari struktur bab, cover, lembar pengesahan, heading, daftar isi, sampe PKS, keluar jadi DOCX rapi.
 
-![Status](https://img.shields.io/badge/status-stable-brightgreen) ![Versi](https://img.shields.io/badge/versi-1.0.0-blue) ![Lisensi](https://img.shields.io/badge/lisensi-MIT-green)
+![Status](https://img.shields.io/badge/status-stable-brightgreen) ![Versi](https://img.shields.io/badge/versi-1.0.0-blue) ![Lisensi](https://img.shields.io/badge/lisensi-MIT-green) [![skills.sh](https://skills.sh/b/DikDns/upi-rpl-laporan-magang)](https://skills.sh/DikDns/upi-rpl-laporan-magang)
 
 </div>
 
