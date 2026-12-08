@@ -2,21 +2,29 @@
 """
 Generate the official "Lembar Penilaian Penyelia" DOCX (pedoman v6) from JSON.
 Blank form by default; fills scores + computes Jumlah/Rata-rata when `nilai`
-is supplied. Mirrors generate_logbook.py conventions.
+is supplied.
 
 Usage: python generate_penilaian.py --data data.json --output out.docx
 """
 
+from __future__ import annotations
+
 import argparse
 import json
-import sys
 from pathlib import Path
+from typing import Any
 
+from common import (
+    ensure_parent_dir,
+    load_config,
+    set_cell_border,
+    set_fixed_layout,
+    versioned_path,
+)
 
-TOOLS_DIR = Path.home() / ".claude" / "magang-tools"
-CONFIG_PATH = TOOLS_DIR / "config.json"
+DEFAULT_PROGRAM_SUBTITLE = "MBKM Program MSIB / P3NK (Magang Mandiri)"
 
-PENILAIAN_FALLBACK = {
+PENILAIAN_FALLBACK: dict[str, Any] = {
     "title": "PENILAIAN PELAKSANAAN KEGIATAN MBKM PROGRAM MSIB / P3NK (MAGANG MANDIRI)",
     "scale": "0 – 100",
     "note": "Jika sudah ada form dari instansi, form penilaian ini tidak berlaku.",
@@ -34,79 +42,31 @@ PENILAIAN_FALLBACK = {
     ],
 }
 
-INTRO = (
-    "Dengan mempertimbangkan segala aspek, baik dari segi bobot pekerjaan maupun "
-    "pelaksanaan kegiatan MBKM Program MSIB / P3NK (Magang Mandiri), maka kami "
-    "memutuskan bahwa yang bersangkutan telah menyelesaikan kewajibannya, "
-    "sebagaimana terinci dalam indikator penilaian sebagai berikut:"
-)
+
+def _s(value: Any) -> str:
+    return "" if value is None else str(value)
 
 
-def load_config() -> dict:
-    if CONFIG_PATH.exists():
-        return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-    return {}
+def _build_intro(program_subtitle: str) -> str:
+    return (
+        "Dengan mempertimbangkan segala aspek, baik dari segi bobot pekerjaan maupun "
+        f"pelaksanaan kegiatan {program_subtitle}, maka kami "
+        "memutuskan bahwa yang bersangkutan telah menyelesaikan kewajibannya, "
+        "sebagaimana terinci dalam indikator penilaian sebagai berikut:"
+    )
 
 
-def versioned_path(base: Path) -> Path:
-    if not base.exists():
-        return base
-    v = 2
-    while True:
-        candidate = base.parent / f"{base.stem}_v{v}{base.suffix}"
-        if not candidate.exists():
-            return candidate
-        v += 1
-
-
-def set_cell_border(cell):
-    from docx.oxml.ns import qn
-    from docx.oxml import OxmlElement
-    tc = cell._tc
-    tcPr = tc.get_or_add_tcPr()
-    tcBorders = OxmlElement("w:tcBorders")
-    for side in ("top", "left", "bottom", "right"):
-        border = OxmlElement(f"w:{side}")
-        border.set(qn("w:val"), "single")
-        border.set(qn("w:sz"), "4")
-        border.set(qn("w:space"), "0")
-        border.set(qn("w:color"), "000000")
-        tcBorders.append(border)
-    tcPr.append(tcBorders)
-
-
-def set_fixed_layout(table, widths):
-    from docx.oxml.ns import qn
-    from docx.oxml import OxmlElement
-    tbl = table._tbl
-    tblPr = tbl.tblPr
-    for el in tblPr.findall(qn("w:tblLayout")):
-        tblPr.remove(el)
-    layout = OxmlElement("w:tblLayout")
-    layout.set(qn("w:type"), "fixed")
-    tblPr.append(layout)
-    for el in tbl.findall(qn("w:tblGrid")):
-        tbl.remove(el)
-    grid = OxmlElement("w:tblGrid")
-    for w in widths:
-        gc = OxmlElement("w:gridCol")
-        gc.set(qn("w:w"), str(int(w.twips)))
-        grid.append(gc)
-    tbl.insert(list(tbl).index(tblPr) + 1, grid)
-    table.allow_autofit = False
-
-
-def generate(data: dict, config: dict, output_path: Path) -> Path:
+def generate(data: dict[str, Any], config: dict[str, Any], output_path: Path) -> Path:
     from docx import Document
-    from docx.shared import Pt, Cm, RGBColor
     from docx.enum.text import WD_ALIGN_PARAGRAPH
-    from docx.enum.table import WD_ALIGN_VERTICAL
-    from docx.oxml.ns import qn
     from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Cm, Pt, RGBColor
 
+    program_subtitle = _s(config.get("program_subtitle")).strip() or DEFAULT_PROGRAM_SUBTITLE
     pen = config.get("penilaian_penyelia") or PENILAIAN_FALLBACK
     indicators = pen.get("indicators") or PENILAIAN_FALLBACK["indicators"]
-    title = pen.get("title", PENILAIAN_FALLBACK["title"])
+    title = pen.get("title") or f"PENILAIAN PELAKSANAAN KEGIATAN {program_subtitle.upper()}"
     scale = pen.get("scale", "0 – 100")
     note = pen.get("note", PENILAIAN_FALLBACK["note"])
 
@@ -119,21 +79,38 @@ def generate(data: dict, config: dict, output_path: Path) -> Path:
     sec = doc.sections[0]
     _pg = {"a4": (21.0, 29.7), "letter": (21.59, 27.94)}
     _pw, _ph = _pg.get(str(fmt.get("page_size", "A4")).lower(), (21.0, 29.7))
-    sec.page_width = Cm(_pw); sec.page_height = Cm(_ph)
-    sec.left_margin = Cm(margins["left"]); sec.right_margin = Cm(margins["right"])
-    sec.top_margin = Cm(margins["top"]); sec.bottom_margin = Cm(margins["bottom"])
+    sec.page_width = Cm(_pw)
+    sec.page_height = Cm(_ph)
+    sec.left_margin = Cm(margins["left"])
+    sec.right_margin = Cm(margins["right"])
+    sec.top_margin = Cm(margins["top"])
+    sec.bottom_margin = Cm(margins["bottom"])
 
-    printable = _pw - margins["left"] - margins["right"]  # cm
+    printable = _pw - margins["left"] - margins["right"]
 
-    def run_fmt(run, size=None, bold=False, italic=False, color=None):
-        run.bold = bold; run.italic = italic
+    def run_fmt(
+        run: Any,
+        size: int | None = None,
+        bold: bool = False,
+        italic: bool = False,
+        color: Any = None,
+    ) -> None:
+        run.bold = bold
+        run.italic = italic
         run.font.name = font_name
         run.font.size = Pt(size or font_size)
         if color is not None:
             run.font.color.rgb = color
 
-    def add_para(text, align=None, size=None, bold=False, italic=False,
-                 color=None, space_after=2):
+    def add_para(
+        text: str,
+        align: Any = None,
+        size: int | None = None,
+        bold: bool = False,
+        italic: bool = False,
+        color: Any = None,
+        space_after: int = 2,
+    ) -> Any:
         p = doc.add_paragraph()
         if align is not None:
             p.alignment = align
@@ -142,8 +119,12 @@ def generate(data: dict, config: dict, output_path: Path) -> Path:
         return p
 
     # 1) KOP placeholder
-    add_para("[ KOP SURAT INSTITUSI MITRA ]", align=WD_ALIGN_PARAGRAPH.CENTER,
-             italic=True, color=RGBColor(0x80, 0x80, 0x80))
+    add_para(
+        "[ KOP SURAT INSTITUSI MITRA ]",
+        align=WD_ALIGN_PARAGRAPH.CENTER,
+        italic=True,
+        color=RGBColor(0x80, 0x80, 0x80),
+    )
     doc.add_paragraph()
 
     # 2) Title
@@ -152,11 +133,11 @@ def generate(data: dict, config: dict, output_path: Path) -> Path:
 
     # 3) Identity block (label | : | value), borderless
     fields = [
-        ("Nama Penyelia", data.get("nama_penyelia", "")),
-        ("Nama Institusi Mitra", data.get("nama_institusi", "")),
-        ("Nama Mahasiswa", data.get("nama_mahasiswa", "")),
-        ("Nomor Induk Mahasiswa", data.get("nim", "")),
-        ("Waktu Pelaksanaan", data.get("waktu_pelaksanaan", "")),
+        ("Nama Penyelia", _s(data.get("nama_penyelia"))),
+        ("Nama Institusi Mitra", _s(data.get("nama_institusi"))),
+        ("Nama Mahasiswa", _s(data.get("nama_mahasiswa"))),
+        ("Nomor Induk Mahasiswa", _s(data.get("nim"))),
+        ("Waktu Pelaksanaan", _s(data.get("waktu_pelaksanaan"))),
     ]
     wlab, wcol = Cm(5.0), Cm(0.4)
     wval = Cm(max(printable - 5.0 - 0.4, 4.0))
@@ -164,29 +145,33 @@ def generate(data: dict, config: dict, output_path: Path) -> Path:
     set_fixed_layout(idt, [wlab, wcol, wval])
     for i, (label, value) in enumerate(fields):
         cells = idt.rows[i].cells
-        for cell, w, txt in ((cells[0], wlab, label), (cells[1], wcol, ":"), (cells[2], wval, value)):
+        for cell, w, txt in (
+            (cells[0], wlab, label),
+            (cells[1], wcol, ":"),
+            (cells[2], wval, value),
+        ):
             cell.width = w
-            p = cell.paragraphs[0]; p.paragraph_format.space_after = Pt(0)
+            p = cell.paragraphs[0]
+            p.paragraph_format.space_after = Pt(0)
             run_fmt(p.add_run(txt))
     doc.add_paragraph()
 
     # 4) Intro
-    add_para(INTRO, align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_after=6)
+    add_para(_build_intro(program_subtitle), align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_after=6)
     doc.add_paragraph()
 
     # 5) Indicator table
-    nilai = data.get("nilai") or {}
-    # normalize keys to 1-based string indices
-    nilai = {str(k): v for k, v in nilai.items()}
+    nilai_raw = data.get("nilai") or {}
+    nilai = {str(k): v for k, v in nilai_raw.items()}
     w_no, w_nilai = 1.2, 2.2
     w_ind = max(printable - w_no - w_nilai, 5.0)
     widths = [Cm(w_no), Cm(w_ind), Cm(w_nilai)]
-    n_rows = 1 + len(indicators) + 2  # header + indicators + Jumlah + Rata-rata
+    n_rows = 1 + len(indicators) + 2
     tbl = doc.add_table(rows=n_rows, cols=3)
     tbl.style = "Table Grid"
     set_fixed_layout(tbl, widths)
 
-    def cell_text(cell, text, w, align=None, bold=False):
+    def cell_text(cell: Any, text: str, w: Any, align: Any = None, bold: bool = False) -> None:
         cell.width = w
         set_cell_border(cell)
         p = cell.paragraphs[0]
@@ -195,7 +180,6 @@ def generate(data: dict, config: dict, output_path: Path) -> Path:
         p.paragraph_format.space_after = Pt(0)
         run_fmt(p.add_run(text), bold=bold)
 
-    # header
     hdr = tbl.rows[0].cells
     cell_text(hdr[0], "No.", widths[0], WD_ALIGN_PARAGRAPH.CENTER, bold=True)
     cell_text(hdr[1], "Indikator Penilaian", widths[1], WD_ALIGN_PARAGRAPH.CENTER, bold=True)
@@ -206,19 +190,19 @@ def generate(data: dict, config: dict, output_path: Path) -> Path:
     for idx, ind in enumerate(indicators):
         row = tbl.rows[idx + 1].cells
         cell_text(row[0], str(idx + 1), widths[0], WD_ALIGN_PARAGRAPH.CENTER)
-        cell_text(row[1], ind, widths[1])
+        cell_text(row[1], _s(ind), widths[1])
         val = nilai.get(str(idx + 1), "")
         val_txt = ""
         if val != "" and val is not None:
             try:
                 num = float(val)
-                total += num; have_any = True
+                total += num
+                have_any = True
                 val_txt = str(int(num)) if num == int(num) else str(num)
             except (TypeError, ValueError):
                 val_txt = str(val)
         cell_text(row[2], val_txt, widths[2], WD_ALIGN_PARAGRAPH.CENTER)
 
-    # Jumlah + Rata-rata (computed only when scores supplied; divisor fixed at len(indicators))
     jumlah_txt = rata_txt = ""
     if have_any:
         avg = total / len(indicators)
@@ -239,25 +223,33 @@ def generate(data: dict, config: dict, output_path: Path) -> Path:
 
     # 7) Signature
     doc.add_paragraph()
-    add_para(data.get("tempat_tanggal", ""), align=WD_ALIGN_PARAGRAPH.RIGHT, space_after=0)
+    add_para(_s(data.get("tempat_tanggal")), align=WD_ALIGN_PARAGRAPH.RIGHT, space_after=0)
     add_para("Penyelia,", align=WD_ALIGN_PARAGRAPH.RIGHT, space_after=0)
     sig = doc.add_table(rows=1, cols=1)
     tr = sig.rows[0]._tr
     trPr = tr.get_or_add_trPr()
     trH = OxmlElement("w:trHeight")
-    trH.set(qn("w:val"), "1700"); trH.set(qn("w:hRule"), "atLeast")
+    trH.set(qn("w:val"), "1700")
+    trH.set(qn("w:hRule"), "atLeast")
     trPr.append(trH)
-    name_line = data.get("nama_penyelia", "") or "______________________________________"
+    name_line = _s(data.get("nama_penyelia")).strip() or "______________________________________"
     add_para(name_line, align=WD_ALIGN_PARAGRAPH.RIGHT, bold=True, space_after=0)
-    add_para("Tandatangan, Nama, Posisi, dan di Stempel",
-             align=WD_ALIGN_PARAGRAPH.RIGHT, size=font_size - 2)
+    posisi = _s(data.get("posisi_penyelia")).strip()
+    if posisi:
+        add_para(posisi, align=WD_ALIGN_PARAGRAPH.RIGHT, space_after=0)
+    add_para(
+        "Tandatangan, Nama, Posisi, dan di Stempel",
+        align=WD_ALIGN_PARAGRAPH.RIGHT,
+        size=font_size - 2,
+    )
 
+    ensure_parent_dir(output_path)
     output_path = versioned_path(output_path)
     doc.save(str(output_path))
     return output_path
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", required=True)
     parser.add_argument("--output", required=True)
