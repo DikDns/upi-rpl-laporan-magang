@@ -1,34 +1,34 @@
-# Konvensi Markdown (`generate_laporan.py`)
+# Markdown conventions (`generate_laporan.py`)
 
-Referensi sintaks Markdown yang dikenali oleh mesin kompilasi `generate_laporan.py` saat menyusun draft `.md` menjadi DOCX A4.
+Syntax recognized by `generate_laporan.py` when compiling draft `.md` files into an A4 `.docx`.
 
-## Sintaks yang Didukung
+## Supported syntax
 
-| Sintaks | Hasil di DOCX |
-|---------|---------------|
-| `**tebal**` | **bold** |
-| `*miring*` atau `_miring_` | *italic* — pakai untuk istilah teknis/asing |
-| `` `kode` `` | monospace (`Courier New`) — perintah, nama file, simbol |
-| ```` ``` ```` atau `~~~` | blok kode monospace (`Courier New`, rata kiri, `#` dan `\|` tidak di-parse sebagai heading/tabel) |
-| `# JUDUL` | Heading 1 (rata tengah, tebal, masuk DAFTAR ISI). Di file `babN.md`, otomatis menjadi dua baris `BAB <ROMAN>` / `JUDUL` (awalan duplikat `BAB I` dll. dibersihkan otomatis) |
-| `## Sub` / `### Sub-sub` / `#### Sub-4` | Heading 2/3/4 (rata kiri, hitam, masuk DAFTAR ISI hingga level 3) |
-| `- item` / `* item` | bullet list |
-| `1. item` / `2. item` | numbered list (restart per list, tidak melanjutkan nomor dari bab sebelumnya) |
-| `![keterangan](images/x.png)` (baris sendiri) | gambar rata tengah (skala otomatis via Pillow: tidak *upscale* gambar kecil, lebar maks 14cm, tinggi maks 16cm) + caption `Gambar B.N` (`SEQ Gambar \* ARABIC \s 1`) |
-| `Tabel: <judul>` (baris sendiri di atas tabel) | caption `Tabel B.N` (`SEQ Tabel \* ARABIC \s 1`) + masuk DAFTAR TABEL |
-| pipe table (`\| a \| b \|`) | tabel `Table Grid` fixed-layout selebar area cetak (tanda `\|` di tengah prosa biasa tidak dianggap tabel) |
-| `[SIGN] ... [/SIGN]` | blok tanda tangan rata kanan (tabel borderless 2 kolom: kiri 8cm, kanan 6cm, pas di area cetak 14cm) |
-| `daftar-pustaka.md` | paragraf rata kiri dengan *hanging indent* APA otomatis |
+| Syntax | Output in DOCX |
+|---|---|
+| `**bold**` | Bold text |
+| `*italic*` or `_italic_` | Italic text (use for foreign and technical terms) |
+| `` `code` `` | Inline monospace (`Courier New`) for commands, paths, or identifiers |
+| ```` ``` ```` or `~~~` | Left-aligned monospace code block (`#` and `\|` stay literal, never parsed as headings or tables) |
+| `# TITLE` | Centered bold Heading 1 (appears in DAFTAR ISI). In `babN.md`, renders as two lines (`BAB <ROMAN>` / `TITLE`); duplicate `BAB I` prefixes are stripped automatically |
+| `##`, `###`, `####` | Left-aligned black Headings 2, 3, and 4 (levels 1 to 3 appear in DAFTAR ISI) |
+| `- item` or `* item` | Bullet list |
+| `1. item` | Numbered list (restarts at 1 per list instead of carrying across chapters) |
+| `![caption](images/x.png)` (own line) | Centered image scaled via Pillow (EXIF-oriented, never upscaled, max width fits margins, max height 16 cm) with `Gambar B.N` caption (`SEQ Gambar \* ARABIC \s 1`) |
+| `Tabel: <title>` (own line above table) | `Tabel B.N` caption (`SEQ Tabel \* ARABIC \s 1`) collected into DAFTAR TABEL |
+| Pipe table (`\| a \| b \|`) | Fixed-layout `Table Grid` sized to printable width (`\|` inside regular prose is ignored) |
+| `[SIGN] ... [/SIGN]` | Right-aligned borderless 2-column signature block (8 cm + 6 cm = 14 cm printable width) |
+| `daftar-pustaka.md` | Left-aligned paragraphs with APA hanging indent |
 
-## Contoh
+## Examples
 
-### Gambar
+Image:
 
 ```markdown
 ![Dashboard aplikasi internal](images/dashboard.png)
 ```
 
-### Tabel dengan Caption
+Captioned table:
 
 ```markdown
 Tabel: Teknologi yang digunakan
@@ -39,16 +39,16 @@ Tabel: Teknologi yang digunakan
 | CI/CD    | GitLab CI |
 ```
 
-### Blok Kode
+Fenced code block:
 
 ````markdown
 ```python
-# Komentar ini tidak akan menjadi Heading 1
+# Comment stays literal, not Heading 1
 result = a | b
 ```
 ````
 
-### Blok Tanda Tangan
+Signature block:
 
 ```markdown
 [SIGN]
@@ -61,12 +61,13 @@ Nama Mahasiswa
 [/SIGN]
 ```
 
-## Penomoran Gambar, Tabel, dan Halaman
+## Section order and numbering
 
-- Prefix `B` pada `Gambar B.N` / `Tabel B.N` diambil dari nama file (`bab3.md` → `3`, `lampiran.md` → `L`), dan field `SEQ` menyertakan `\s 1` agar reset otomatis di setiap Heading 1.
-- Urutan kompilasi otomatis: `cover` → `lembar-pengesahan` → `kata-pengantar` → `daftar-isi` (+ `daftar-tabel` / `daftar-gambar` bila ada caption di `bab*.md` atau `lampiran*.md`) → `bab1..babN` (urut numerik, mendukung hingga `BAB XII`) → `daftar-pustaka` → `lampiran`.
-- Nomor halaman: cover tanpa nomor, front matter Romawi kecil mulai `i`, body (`BAB I` dst.) desimal mulai `1`.
+- Chapter prefix `B` in `Gambar B.N` and `Tabel B.N` comes from the filename (`bab3.md` -> `3`, `lampiran.md` -> `L`). Each `SEQ` field includes `\s 1` so counters reset at every Heading 1.
+- Compilation order: `cover`, `lembar-pengesahan`, `kata-pengantar`, `daftar-isi` (plus `daftar-tabel` and `daftar-gambar` when captions exist in `bab*.md` or `lampiran*.md`), `bab1`..`babN` sorted numerically (up to `BAB XII`), `daftar-pustaka`, `lampiran`.
+- Page numbers: omitted on cover, lowercase Roman (`i, ii, iii`) on front matter, Arabic (`1, 2, 3`) starting at `BAB I`.
+- Unrecognized `.md` files in the draft folder (logbooks, PKS drafts, scratch notes) are ignored during compilation.
 
-## Catatan Field Word
+## Word fields
 
-DAFTAR ISI, DAFTAR TABEL, DAFTAR GAMBAR, caption `SEQ`, dan nomor halaman menggunakan field Word dengan `updateFields=true`. Saat dibuka pertama kali di Microsoft Word atau LibreOffice Writer, field diperbarui otomatis (atau klik kanan → **Update Field**). File lain di folder draft (logbook, PKS, catatan bebas) tidak ikut ter-compile.
+DAFTAR ISI, DAFTAR TABEL, DAFTAR GAMBAR, `SEQ` captions, and page numbers use Word fields with `updateFields=true`. Microsoft Word and LibreOffice Writer refresh them on open; if numbers do not appear, right-click the table and select Update Field.

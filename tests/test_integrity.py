@@ -52,12 +52,14 @@ def test_skill_md_frontmatter_and_portability(skill_dir: Path) -> None:
     assert re.search(r"^name:\s*rpl-magang\s*$", fm, re.MULTILINE)
     desc_m = re.search(r'^description:\s*"([^"]+)"\s*$', fm, re.MULTILINE)
     assert desc_m, "description missing in SKILL.md frontmatter"
-    assert len(desc_m.group(1)) <= 1024
+    desc = desc_m.group(1)
+    assert desc.startswith("Use when "), "SKILL.md description should start with 'Use when '"
+    assert len(desc) <= 500
     assert re.search(r"^license:\s*MIT\s*$", fm, re.MULTILINE)
     assert "compatibility:" in fm
     assert "metadata:" in fm
 
-    for forbidden in ("AskUserQuestion", "~/.claude", "/tmp/"):
+    for forbidden in ("AskUserQuestion", "~/.claude", "/tmp/", "—"):
         assert forbidden not in content, f"Forbidden token {forbidden!r} in SKILL.md"
 
 
@@ -67,7 +69,7 @@ def test_references_complete_and_clean(skill_dir: Path) -> None:
     assert found == EXPECTED_REFERENCES
     for ref in sorted(ref_dir.glob("*.md")):
         text = ref.read_text(encoding="utf-8")
-        for forbidden in ("AskUserQuestion", "~/.claude", "/tmp/", "IR-9633", "IR-xxxx"):
+        for forbidden in ("AskUserQuestion", "~/.claude", "/tmp/", "IR-9633", "IR-xxxx", "—"):
             assert forbidden not in text, f"Forbidden token {forbidden!r} in {ref.name}"
 
 

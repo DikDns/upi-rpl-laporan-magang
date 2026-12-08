@@ -1,28 +1,28 @@
-# Workflow: `compile` — Export Full Report to DOCX (+ ODT/PDF)
+# Workflow: `compile`
 
-Compile all draft `.md` files in the draft directory into a single formatted A4 `.docx` report with automatic TOC fields, Roman/Arabic page numbering, and optional ODT/PDF conversion via LibreOffice.
+Compile all report `.md` drafts in the draft directory into one A4 `.docx` with automatic TOC fields, Roman/Arabic page numbering, and optional `.odt`/`.pdf` exports via LibreOffice.
 
-## Step 1 — Bootstrap & Check Config
+## Step 1. Bootstrap and check config
 
-1. Run `bootstrap.py` to get `venv_python`, `config_path`, `config_exists`, and `libreoffice`.
+1. Run `bootstrap.py` and read `venv_python`, `config_path`, `config_exists`, and `libreoffice`.
 2. If `config_exists` is `false`, tell the user to run `init` first and stop.
 
-## Step 2 — Determine Draft Directory & Output Filename
+## Step 2. Resolve draft directory and output filename
 
-1. Draft directory: use `--output-dir` if specified, otherwise `./laporan-draft/`.
-2. Default filename: read `config.file_naming.laporan` (e.g., `Laporan_MBKM_{nama_mhs}.pdf`), expand `{nama_mhs}` from `student_identity.nama` (spaces replaced with underscores), and use `.docx` extension (the compiler enforces `.docx` even if `.pdf` is passed). Fallback: `Laporan_MBKM.docx`.
-3. Ask whether the user wants extra formats via `--also` (`odt`, `pdf`, `odt,pdf`, or empty for `.docx` only) if LibreOffice is available.
+1. Use `--output-dir` if given, otherwise `./laporan-draft/`.
+2. Derive the default output filename from `config.file_naming.laporan` (example: `Laporan_MBKM_{nama_mhs}.pdf`): replace `{nama_mhs}` using `student_identity.nama` (spaces to underscores) and change the extension to `.docx`. Fallback: `Laporan_MBKM.docx`.
+3. If `libreoffice` is not `null`, ask whether the user wants extra formats via `--also` (`odt`, `pdf`, `odt,pdf`, or empty for `.docx` only).
 
-## Step 3 — Verify Required Sections
+## Step 3. Check required front matter
 
-List `.md` files in `<output_dir>` and compare against `config.document_structure.bagian_awal`:
-- Halaman Judul → `cover.md`
-- Lembar Pengesahan → `lembar-pengesahan.md`
-- Kata Pengantar → `kata-pengantar.md`
+List `.md` files in `<output_dir>` and compare with `config.document_structure.bagian_awal`:
+- Halaman Judul -> `cover.md`
+- Lembar Pengesahan -> `lembar-pengesahan.md`
+- Kata Pengantar -> `kata-pengantar.md`
 
-If any required front-matter file is missing, warn the user and ask whether to draft it first or compile anyway.
+If any required file is missing, warn the user and ask whether to draft it first or compile without it.
 
-## Step 4 — Run Compiler
+## Step 4. Run the compiler
 
 ```bash
 "<venv_python>" "<SKILL_DIR>/scripts/generate_laporan.py" \
@@ -31,15 +31,16 @@ If any required front-matter file is missing, warn the user and ask whether to d
   --also "<formats_or_empty>"
 ```
 
-Parse the JSON output:
-- `output`: final `.docx` path (auto-versioned if a file with that name already existed).
-- `also`: dict of converted extra formats (e.g., `odt`, `pdf`) if LibreOffice succeeded.
-- `also_note`: informational note if LibreOffice was not found.
-- If exit code is non-zero or `error` is present, show the error and stop.
+Read the JSON response:
+- `output`: final `.docx` path (auto-versioned if a file already existed).
+- `also`: map of converted formats (`odt`, `pdf`) when LibreOffice succeeds.
+- `also_note`: message shown when LibreOffice is unavailable.
 
-## Step 5 — Post-Compile Checklist
+If the exit code is non-zero or `error` is present, display the error and stop.
 
-Report the generated file path(s) and remind the user:
-1. Open the `.docx` in Microsoft Word or LibreOffice Writer (fields are marked `updateFields=true` to refresh on open; right-click DAFTAR ISI / TABEL / GAMBAR → **Update Field** if needed).
-2. Verify page numbering: cover (no page number), front matter (`i, ii, iii, ...`), `BAB I` onward (`1, 2, 3, ...`).
-3. Verify figures, captions, and margins before converting/submitting as final PDF.
+## Step 5. Post-compile checklist
+
+Report the output path(s) and tell the user to:
+1. Open the `.docx` in Microsoft Word or LibreOffice Writer. Fields carry `updateFields=true` to refresh on open; right-click DAFTAR ISI, DAFTAR TABEL, or DAFTAR GAMBAR and choose Update Field if numbers do not populate immediately.
+2. Check page numbering: no number on cover, lowercase Roman (`i, ii, iii`) on front matter, and Arabic (`1, 2, 3`) starting at `BAB I`.
+3. Check figures, captions, and margins before submitting the final PDF.

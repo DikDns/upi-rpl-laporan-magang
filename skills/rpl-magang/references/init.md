@@ -1,70 +1,65 @@
-# Workflow: `init` — Setup Pedoman PDF
+# Workflow: `init`
 
-Run once to parse the campus guideline PDF, review extracted structure and formatting, and save `config.json`. All other workflows read this configuration.
+Parse the student's campus guideline PDF once, review the extracted structure and formatting, and write `config.json`.
 
-## Step 1 — Bootstrap & Check Existing Config
+## Step 1. Bootstrap and check existing config
 
-1. Run `python3 "<SKILL_DIR>/scripts/bootstrap.py"` and capture `venv_python`, `config_path`, and `config_exists`.
-2. If `config_exists` is `true`, warn the user that re-running `init` will overwrite the existing configuration at `config_path` and ask for confirmation before continuing.
+1. Run `python3 "<SKILL_DIR>/scripts/bootstrap.py"` (or `python` on Windows) and read `venv_python`, `config_path`, and `config_exists`.
+2. If `config_exists` is `true`, warn that re-running `init` overwrites `config_path` and confirm before continuing.
 
-## Step 2 — Collect Pedoman PDF Path
+## Step 2. Collect the pedoman PDF path
 
-1. If the user already provided a PDF path, use it; otherwise ask for the path to their campus guideline PDF (e.g., `~/Downloads/Pedoman_MBKM.pdf`).
-2. Verify that the file exists before proceeding. If not found, ask again.
+Use the PDF path from the user's message if given; otherwise ask for it (example: `~/Downloads/Pedoman_MBKM.pdf`). Verify the file exists before running the parser.
 
-## Step 3 — Parse Pedoman PDF
-
-Run:
+## Step 3. Parse the pedoman PDF
 
 ```bash
 "<venv_python>" "<SKILL_DIR>/scripts/init_pedoman.py" --pdf "<PDF_PATH>"
 ```
 
-Handle exit codes:
-- **Exit 0**: Parse the JSON config from stdout and go to Step 4.
-- **Exit 3 (`pdfplumber_not_installed`)**: Re-run `bootstrap.py --reinstall` and retry once.
-- **Exit 2 (`pdf_parse_failed`)**: Tell the user the PDF could not be extracted automatically (e.g., scanned image PDF) and go to Step 3b.
-- **Exit 1**: File not found — ask for a valid path.
+Handle the exit code:
+- `0`: Parse the JSON config from stdout and continue to Step 4.
+- `3` (`pdfplumber_not_installed`): Run `bootstrap.py --reinstall` and retry once.
+- `2` (`pdf_parse_failed`): Inform the user that the PDF could not be extracted (such as a scanned PDF) and go to Step 3b.
+- `1`: File not found. Ask for a valid path.
 
-## Step 3b — Manual Config Fallback
+## Step 3b. Manual config fallback
 
-Ask the user for the following values (showing defaults):
+Ask for these values with defaults shown:
 - Program studi (default: `Rekayasa Perangkat Lunak`)
 - Program subtitle (default: `MBKM Program MSIB / P3NK (Magang Mandiri)`)
-- Nama kampus (default: `Kampus UPI di Cibiru`)
-- Font laporan (default: `Arial`) & ukuran body (default: `11`)
-- Spasi baris (default: `1.5`)
-- Margin kiri/atas/bawah/kanan in cm (default: `4/3/3/3`)
-- Gaya sitasi (default: `APA`)
-- Struktur tiap bab (`babI`, `babII`, `babIII`, `babIV`, ...) dan sub-babnya
-- Komponen penilaian
+- Campus name (default: `Kampus UPI di Cibiru`)
+- Font and body size (default: `Arial`, `11`)
+- Line spacing (default: `1.5`)
+- Margins in cm: left, top, bottom, right (default: `4/3/3/3`)
+- Citation style (default: `APA`)
+- Chapter outline (`babI`, `babII`, `babIII`, `babIV`, ...) and sub-sections
+- Assessment components (`assessment_criteria`)
 
-Build the config dictionary from their answers and proceed to Step 5.
+Assemble the config dictionary and go to Step 5.
 
-## Step 4 — Review & Sanity-Check Extracted Config
+## Step 4. Review and sanity-check extracted config
 
-Before displaying the extracted config, sanity-check `document_structure.bagian_isi`:
-- Remove duplicate section numbers within the same chapter.
-- Drop any stray section whose chapter digit does not match its parent chapter.
-- Clean truncated titles or stray PDF artifacts and flag any auto-fixes for confirmation.
+Before showing the extracted config, inspect `document_structure.bagian_isi`:
+- Remove duplicate section numbers inside the same chapter.
+- Drop stray sections whose chapter digit does not match the parent chapter.
+- Clean truncated titles or PDF line-break artifacts, and flag every auto-fix for confirmation.
 
-Display the extracted formatting, chapter outline, and assessment criteria clearly, then ask:
+Show formatting, chapter outline, and assessment criteria, then ask:
+
 > "Ada yang perlu dikoreksi? Sebutkan field dan nilai yang benar, atau ketik 'lanjut'."
 
-Apply any corrections requested by the user.
+Apply requested edits.
 
-## Step 5 — Optional Customizations
+## Step 5. Optional settings
 
-Ask concisely (user may skip any item):
-1. **Custom PKS template**: Path to a custom `.docx` template if they do not want to use the bundled official template (`pks_template_path`).
-2. **Student identity (`student_identity`)**: `nama`, `nim`, `mitra`, `penyelia` — cached so `logbook`, `laporan`, `pks`, and `penilaian` only confirm instead of re-asking.
-3. **File naming (`file_naming`)**: Show defaults and allow overrides if desired.
+Ask concisely (the student may skip any item):
+1. Custom PKS `.docx` template path (`pks_template_path`), if not using the bundled UPI template.
+2. Student identity (`student_identity`: `nama`, `nim`, `mitra`, `penyelia`), saved so other workflows confirm instead of re-asking.
+3. File naming patterns (`file_naming`), showing defaults and applying any overrides.
 
-## Step 6 — Save Config & Confirm
+## Step 6. Save config and confirm
 
-Write the finalized JSON config to `config_path` (creating parent directories if needed; always write to `~/.rpl-magang/config.json` or `$RPL_MAGANG_HOME/config.json`).
+Write the final JSON to `config_path` (always saving to `~/.rpl-magang/config.json` or `$RPL_MAGANG_HOME/config.json`, creating parent folders if needed).
 
-Display a confirmation summary showing:
-- Saved `config_path`
-- Number of chapters detected (e.g., `Bab I` .. `Bab IV`)
-- Available next actions: `logbook`, `cover` / `lembar-pengesahan` / `kata-pengantar`, `bab 1`..`bab N`, `compile`, `pks`, `penilaian`.
+Report the saved `config_path`, the chapters detected (`Bab I` through `Bab N`), and available next commands (`logbook`, `cover`, `bab 1`, `compile`, `pks`, `penilaian`).

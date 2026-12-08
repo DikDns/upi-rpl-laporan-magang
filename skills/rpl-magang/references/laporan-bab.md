@@ -1,56 +1,56 @@
-# Workflow: `bab <N>` — Dynamic Chapter Writer
+# Workflow: `bab <N>`
 
-Write any chapter (`bab 1`, `bab 2`, `bab 3`, `bab 4`, ..., up to `bab 12`) dynamically by reading the chapter outline directly from `config.json`.
+Draft any chapter (`bab 1` through `bab 12`) dynamically from the outline stored in `config.json`.
 
-## Step 1 — Load Config & Target Chapter
+## Step 1. Load config and target chapter
 
-1. Run `bootstrap.py` to get `config_path` and verify `config_exists` is `true` (if missing, direct user to `init`).
-2. Load `config.json` and read `document_structure.bagian_isi`, `document_structure.sections_flexible`, `rpl_emphasis`, and `formatting.citation_style`.
-3. Map requested chapter number `N` to Roman key (`1 -> babI`, `2 -> babII`, ..., `12 -> babXII`) and filename `bab<N>.md`.
-   - If the chapter exists in `bagian_isi`, load its `title` and `sections`.
-   - If not in `bagian_isi`, ask the user for the chapter title and sub-sections, then proceed.
-4. Confirm draft output directory (default `./laporan-draft/`) and create it if needed.
+1. Run `bootstrap.py`, verify `config_exists` is `true`, and load `config.json`.
+2. Read `document_structure.bagian_isi`, `document_structure.sections_flexible`, `rpl_emphasis`, and `formatting.citation_style`.
+3. Map chapter number `N` to its Roman key (`1 -> babI`, `2 -> babII`, ..., `12 -> babXII`) and output file `bab<N>.md`.
+   - If the key exists in `bagian_isi`, load its `title` and `sections`.
+   - Otherwise ask the user for the chapter title and sub-sections.
+4. Confirm the draft directory (default `./laporan-draft/`) and create it if missing.
 
-## Step 2 — Surface Reminders
+## Step 2. Surface reminders
 
 Before drafting:
-1. **RPL / SE Emphasis**: Remind the student to highlight software engineering aspects (requirements, design, implementation/tooling, testing, process, quality) — even for non-coding roles (QA, UI/UX, admin, ops).
-2. **Flexible Sections (especially Bab III)**: If `sections_flexible` is `true` for this chapter, ask the student's internship role first. Offer to adapt sub-section titles if their role is non-coding while keeping the SE/RPL angle strong, and confirm before writing.
+1. Remind the student to highlight software engineering aspects (requirements, design, implementation/tooling, testing, process, quality), even for non-coding roles such as QA, UI/UX, admin, or ops.
+2. When `sections_flexible` is `true` (especially for Bab III), ask for the student's internship role first. Offer to adapt sub-section titles for non-coding roles while keeping the software engineering focus, and confirm before writing.
 
-## Step 3 — Gather Input & Draft Chapter
+## Step 3. Gather facts and draft the chapter
 
-Start `bab<N>.md` with `# <JUDUL BAB HURUF KAPITAL>` (do not duplicate `BAB I` in the heading; the compiler prepends `BAB <ROMAN>` automatically, though duplicate prefixes are stripped safely).
+Start `bab<N>.md` with `# <CHAPTER_TITLE_UPPERCASE>`. Omit `BAB I` from the heading because the compiler prepends `BAB <ROMAN>` automatically (duplicate prefixes are stripped if present).
 
-Walk through each sub-section (`## <number> <title>`), asking the student for raw facts/notes and expanding them into formal Indonesian academic prose.
+Walk through each sub-section (`## <number> <title>`). Ask the student for raw facts or notes and expand them into formal Bahasa Indonesia academic prose.
 
-### Formatting Hints by Sub-section Topic
+### Sub-section format hints
 
-| Topic Keyword | What to Ask | Recommended Format |
-|---------------|-------------|--------------------|
-| Latar Belakang | fenomena/masalah RPL, relevansi mitra, tujuan belajar | 3–4 paragraphs; close with justification for MBKM at the partner |
-| Manfaat, Tujuan | manfaat & tujuan magang | numbered lists (`1.`, `2.`, ...) |
+| Topic keyword | What to ask | Output shape |
+|---|---|---|
+| Latar Belakang | RPL problem or context, partner relevance, learning goals | 3 to 4 paragraphs; close with justification for MBKM at the partner |
+| Manfaat, Tujuan | internship benefits and goals | numbered lists (`1.`, `2.`, ...) |
 | Waktu dan Tempat | start/end dates, address, division | short paragraph + pipe table (`Waktu \| Tempat \| Divisi`) |
-| Ruang Lingkup | scope & boundaries | paragraph + bullet list |
-| Gambaran Umum | history, vision/mission, org structure, scale | 2–3 paragraphs |
-| Bidang Kerja, Usaha, Layanan | products/services | 1–2 paragraphs + bullet list |
+| Ruang Lingkup | scope and boundaries | paragraph + bullet list |
+| Gambaran Umum | history, vision/mission, org structure, scale | 2 to 3 paragraphs |
+| Bidang Kerja, Usaha, Layanan | products and services | 1 to 2 paragraphs + bullet list |
 | Peran Mahasiswa | role title, team, responsibilities | paragraph + numbered list |
-| Jadwal | monthly activity plan | `Tabel: ...` + pipe table (`No \| Kegiatan \| Bulan 1 \| ...`) |
-| Rencana, Jobdesk, Deskripsi Project | assigned projects & deliverables | paragraph + jobdesk list |
-| Implementasi, Proses | methodology, sprints/milestones, collaboration | narrative per project/sprint |
+| Jadwal | monthly activity schedule | `Tabel: ...` + pipe table (`No \| Kegiatan \| Bulan 1 \| ...`) |
+| Rencana, Jobdesk, Deskripsi Project | assigned projects and deliverables | paragraph + jobdesk list |
+| Implementasi, Proses | methodology, sprints/milestones, collaboration | narrative per project or sprint |
 | Teknologi, Metode | languages, frameworks, tools | `Tabel: ...` + pipe table (`Kategori \| Teknologi/Tools \| Kegunaan`) |
-| Hasil, Pencapaian | shipped deliverables, metrics | deliverable list + description |
-| Judul Tugas Akhir | thesis topic proposals from internship | `Tabel: ...` + pipe table (`No \| Usulan Judul TA \| Deskripsi Singkat`) |
-| Kesimpulan | outcomes, skills gained, RPL curriculum relevance | 3–5 paragraphs |
-| Saran | student reflections | recommendations for (1) next interns, (2) Prodi RPL UPI Cibiru, (3) partner |
+| Hasil, Pencapaian | shipped deliverables and metrics | deliverable list with descriptions |
+| Judul Tugas Akhir | thesis topic ideas from internship | `Tabel: ...` + pipe table (`No \| Usulan Judul TA \| Deskripsi Singkat`) |
+| Kesimpulan | outcomes, skills gained, RPL curriculum relevance | 3 to 5 paragraphs |
+| Saran | student reflections | recommendations for next interns, Prodi RPL UPI Cibiru, and partner |
 
-If a sub-section does not match the table above, ask the student what they want to cover and write appropriate academic prose.
+If a sub-section does not match the table, ask what the student wants to cover and write appropriate academic prose.
 
-## Step 4 — Citations & Visual Documentation
+## Step 4. Citations, images, tables, and code
 
-1. **APA Citations**: Flag any external/factual claims (company stats, theory, methodology) lacking citations and offer `(Penulis, Tahun)` in-text citations plus matching entries for `daftar-pustaka.md`.
-2. **Images**: Ask if the student has photos/screenshots/diagrams for this chapter (especially Bab III). Insert standalone `![Deskripsi singkat](path/ke/gambar.png)` lines at relevant positions.
-3. **Tables & Code**: Place `Tabel: <judul>` on its own line above captioned pipe tables. Use fenced code blocks (` ``` ` or ` ~~~ `) for code/CLI snippets so `#` comments and `|` pipes are preserved verbatim.
+1. Flag external or factual claims (company metrics, theory, methodology) that lack citations, and offer `(Penulis, Tahun)` in-text citations plus matching entries for `daftar-pustaka.md`.
+2. Ask if the student has photos, screenshots, or diagrams for the chapter (especially Bab III). Insert standalone `![Deskripsi singkat](path/to/image.png)` lines where relevant.
+3. Put `Tabel: <judul>` on its own line directly above captioned pipe tables. Wrap code or CLI snippets in fenced code blocks (` ``` ` or ` ~~~ `) so `#` comments and `|` pipes stay verbatim.
 
-## Step 5 — Save & Report Progress
+## Step 5. Save and report progress
 
-Save `<output_dir>/bab<N>.md`, check all `.md` files in `<output_dir>`, display the progress checklist, and suggest writing the next chapter or running `compile`.
+Save `<output_dir>/bab<N>.md`, check all `.md` files in `<output_dir>`, display completed vs missing sections, and suggest the next chapter or `compile`.

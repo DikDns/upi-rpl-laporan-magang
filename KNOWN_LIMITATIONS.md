@@ -1,32 +1,33 @@
-# Batasan yang Diketahui (v1.0.0)
+# Batasan yang diketahui
 
-> Status: **`1.0.0` (Stable)** — teruji otomatis lintas OS (Linux & Windows) pada Python 3.9–3.12.
-> Selalu **periksa hasil DOCX secara manual** sebelum dikumpulkan ke prodi atau mitra.
+Status: `1.0.0`. Selalu periksa hasil DOCX secara manual sebelum dikumpulkan.
 
-## Parsing Pedoman (`init`)
-- Divalidasi pada pedoman RPL UPI Cibiru "Versi ke-6 MBKM/P3NK". **Versi pedoman lain** atau tata letak PDF yang jauh berbeda dapat menghasilkan ekstraksi yang kurang lengkap — selalu periksa pada tahap review `init`.
-- PDF hasil scan / berbasis gambar tanpa lapisan teks **tidak dapat diekstrak otomatis** dan akan beralih ke fallback input manual.
-- Komponen penilaian dan struktur bab diekstrak secara heuristik; konfirmasi pengguna tetap diperlukan.
+Skill ini sudah diuji pada pedoman RPL UPI Cibiru Versi ke-6 (MBKM/P3NK) beserta test suite offline lintas OS. Hal-hal berikut tetap perlu diperhatikan.
 
-## Laporan (`compile`, `cover`, `lembar-pengesahan`, `bab <N>`)
-- Distribusi vertikal cover & lembar pengesahan memakai jarak tetap yang dioptimalkan untuk A4 — nama atau judul yang sangat panjang dapat menggeser posisi blok ke halaman berikutnya.
-- Gambar diskalakan otomatis memakai Pillow (tidak *upscale* gambar kecil, lebar maks 14cm, tinggi portrait maks 16cm). Gambar dengan rasio aspek sangat ekstrem tetap disarankan dicek tampilannya di Word/LibreOffice.
-- Penomoran `Gambar X.Y` dan `Tabel X.Y` berbasis nama file section (`bab3.md` → `3.x`, `lampiran.md` → `L.x`); section dengan nama lain memakai penomoran berurutan biasa.
-- Skenario peran magang **non-coding** (admin, desain, QA, ops) dibantu lewat pengingat sisi RPL — kedalaman teknis tetap bergantung pada materi yang diberikan mahasiswa.
+## Parsing pedoman (`init`)
+
+- Ekstraktor PDF divalidasi pada pedoman Versi ke-6. Edisi pedoman lain atau format PDF berbeda bisa meleset, jadi selalu cek hasil ekstraksi di Step 4 review.
+- PDF hasil scan tanpa lapisan teks tidak bisa diparse otomatis dan akan jatuh ke input manual (exit code `2`).
+- Komponen penilaian dan struktur bab diekstrak secara heuristik; koreksi di tahap review sebelum menyimpan config.
+
+## Laporan (`laporan` dan `compile`)
+
+- Distribusi vertikal cover dan lembar pengesahan memakai jarak tetap yang disetel untuk kertas A4. Nama atau judul yang sangat panjang dapat menggeser posisi vertikal.
+- Penomoran `Gambar B.N` dan `Tabel B.N` mengikuti nama file (`bab3.md` menjadi `3.x`, `lampiran.md` menjadi `L.x`). File dengan nama di luar pola itu memakai penomoran berurutan biasa.
+- Skenario magang non-coding (admin, desain, QA, ops) dibantu lewat pengingat aspek RPL, tetapi kualitas isi tetap bergantung pada input mahasiswa.
 
 ## PKS (`pks`)
-- Pengisian terikat pada 15 `{{TOKEN}}` di template bawaan (`skills/rpl-magang/assets/pks_template.docx`). Jika template resmi kampus berubah total, template kustom baru perlu diberi token yang sesuai.
-- Logo UPI & logo perusahaan serta nomor surat kedua pihak (`NOMOR: ___`) tetap diisi manual di DOCX sebelum dicetak.
-- Tanggal terbilang kini dapat diturunkan otomatis dari `date_iso` (`YYYY-MM-DD`), dan tetap bisa di-override manual per field bila diperlukan.
 
-## Field Word & Output Multi-Format
-- DAFTAR ISI, DAFTAR TABEL/GAMBAR, caption `SEQ`, dan nomor halaman memakai **field Word** dengan `updateFields=true`. Saat dibuka di **Microsoft Word / LibreOffice Writer**, field diperbarui otomatis (atau klik kanan → **Update Field** bila diminta).
-- Di **Google Docs**, DAFTAR ISI tampil native, namun daftar tabel/gambar mungkin memerlukan satu kali buka & Update Field di Word/LibreOffice (atau ekspor PDF) agar nomor halaman terisi akurat.
-- Output tambahan **ODT/PDF** (`--also`) membutuhkan **LibreOffice** terpasang; tanpa LibreOffice, compiler tetap menghasilkan `.docx`.
+- Pengisian mengandalkan placeholder `{{TOKEN}}` pada template bawaan (`skills/rpl-magang/assets/pks_template.docx`). Jika kampus merilis template resmi dengan tata letak baru, gunakan `--template` atau perbarui tokennya.
+- Data PIHAK KESATU (UPI) bersifat tetap di template bawaan. Jika pejabat penandatangan berubah, pakai `--template` dengan file yang sudah disesuaikan.
+- Logo instansi dan nomor dokumen (`NOMOR: ___`) tetap diisi manual setelah DOCX jadi.
 
-## Lingkungan
-- Diuji otomatis via GitHub Actions pada **Ubuntu Linux** dan **Windows** (Python 3.9 dan 3.12). macOS didukung dengan jalur deteksi LibreOffice `/Applications/LibreOffice.app`.
-- Membutuhkan **Python 3.9+** (`python-docx`, `pdfplumber`, `Pillow` di-bootstrap otomatis ke `~/.rpl-magang/venv`).
+## Field Word dan ekspor
 
-## Cara Melapor
-Menemukan bug? Buka issue di <https://github.com/DikDns/upi-rpl-laporan-magang/issues> — sertakan versi pedoman, subcommand yang dijalankan, pesan error, dan (jika memungkinkan) contoh hasil DOCX tanpa data pribadi.
+- DAFTAR ISI, DAFTAR TABEL, DAFTAR GAMBAR, caption `SEQ`, dan nomor halaman memakai field Word (`updateFields=true`). Microsoft Word dan LibreOffice Writer memperbaruinya saat file dibuka; jika belum terisi, klik kanan lalu pilih Update Field.
+- Di Google Docs murni, DAFTAR ISI tampil native, tetapi daftar tabel dan gambar hanya berupa snapshot. Update sekali di Word/LibreOffice atau ekspor ke PDF agar nomor halaman akurat.
+- Ekspor ODT dan PDF (`--also`) memerlukan LibreOffice. Tanpa LibreOffice, compiler hanya membuat `.docx`.
+
+## Lapor bug
+
+Buka issue di <https://github.com/DikDns/upi-rpl-laporan-magang/issues> dengan menyertakan versi pedoman, perintah yang dijalankan, dan contoh hasil DOCX jika memungkinkan.

@@ -1,8 +1,8 @@
 ---
 name: rpl-magang
-description: "Generate UPI RPL Cibiru MBKM/P3NK internship documents from your campus guideline PDF: weekly logbooks, full A4 internship reports (front matter, dynamic chapters, auto TOC/captions, APA references, DOCX/ODT/PDF export), PKS cooperation agreements, and supervisor assessment forms."
+description: "Use when a UPI RPL Cibiru student sets up a pedoman PDF or writes, compiles, or generates MBKM/P3NK internship documents (logbook, laporan magang, PKS, or lembar penilaian penyelia)."
 license: MIT
-compatibility: "Requires Python 3.9+ (auto-bootstraps isolated venv with python-docx, pdfplumber, Pillow). Optional LibreOffice for ODT/PDF export."
+compatibility: "Requires Python 3.9+. LibreOffice is optional for ODT and PDF export."
 metadata:
   author: DikDns
   version: "1.0.0"
@@ -11,81 +11,60 @@ metadata:
 
 # rpl-magang
 
-Unified Agent Skill for producing MBKM / P3NK (Magang Mandiri) documents for Program Studi Rekayasa Perangkat Lunak (RPL), Kampus UPI di Cibiru.
+Generate MBKM and P3NK internship documents for Program Studi Rekayasa Perangkat Lunak (RPL), Kampus UPI di Cibiru. Scripts live in `<SKILL_DIR>/scripts/`, assets in `<SKILL_DIR>/assets/`, and workflow guides in `<SKILL_DIR>/references/`.
 
-Let `<SKILL_DIR>` be the directory containing this `SKILL.md`. All bundled scripts live in `<SKILL_DIR>/scripts/`, assets in `<SKILL_DIR>/assets/`, and detailed workflow guides in `<SKILL_DIR>/references/`.
+## When to use
 
-## Runtime Bootstrap Rule
+- Setting up a campus guideline PDF (`pedoman`) into `config.json`
+- Creating weekly, batch, or imported internship logbooks
+- Drafting report sections (`cover`, `lembar-pengesahan`, `kata-pengantar`, `bab 1`..`bab 12`, `daftar-pustaka`, `lampiran`)
+- Compiling report `.md` drafts into A4 `.docx`, `.odt`, or `.pdf`
+- Filling the official UPI PKS template or generating a supervisor assessment form
 
-Before running any generator script (`init_pedoman.py`, `generate_*.py`, `extract_pdf_links.py`), ensure the Python runtime is ready by executing:
+Do not use this skill for general academic papers or non-UPI document templates unless the student supplies a matching `config.json` or custom `--template`.
+
+## Bootstrap before running scripts
+
+Run the bootstrapper through Python before calling any generator script:
 
 ```bash
 python3 "<SKILL_DIR>/scripts/bootstrap.py"
 ```
 
-(On Windows, use `python "<SKILL_DIR>/scripts/bootstrap.py"`.)
+On Windows, run `python "<SKILL_DIR>/scripts/bootstrap.py"`. Read the JSON output and reuse `venv_python` for every generator script call. If `ok` is `false`, report `warnings` to the user and stop.
 
-Parse the JSON output:
-- `venv_python`: absolute path to the managed virtual environment's Python executable. Always invoke generator scripts with this interpreter.
-- `config_path`: active `config.json` path (defaults to `~/.rpl-magang/config.json`, or `RPL_MAGANG_HOME/config.json`; reads legacy config automatically if present).
-- `config_exists`: whether `init` has been completed.
-- `libreoffice`: detected LibreOffice path (or `null` if unavailable; optional for ODT/PDF export).
-- If `ok` is `false`, show `warnings` to the user and stop before running generators.
+All workflows except `init` and `doctor` require `config_exists: true`. When `config_exists` is `false`, direct the user to `init` first.
 
-For temporary JSON inputs passed to generator scripts (`--data`), write the file inside the current working directory or system temp directory (avoid hardcoding POSIX-only paths) and delete it once the script completes.
+Write temporary `--data` JSON files in the current working directory or OS temp directory and delete them after the script returns.
 
-## Routing Table
+## Quick reference
 
-Route the user's request (explicit subcommand or natural language) to the matching workflow:
+Load only the reference file matching the user's request.
 
-| Subcommand / Intent | Action | Reference Guide |
-|---------------------|--------|-----------------|
-| `init` (setup pedoman PDF) | Parse campus guideline PDF, review extracted structure & formatting, save `config.json` | [references/init.md](references/init.md) |
-| `logbook` (catatan harian) | Create single-week, batch, or imported weekly logbook (`.md` draft + `.docx`) | [references/logbook.md](references/logbook.md) |
-| `cover`, `lembar-pengesahan`, `kata-pengantar`, `daftar-pustaka`, `lampiran` | Draft front-matter or back-matter report section `.md` | [references/laporan-front.md](references/laporan-front.md) |
-| `bab <N>` (e.g. `bab 1`, `bab 2`, `bab 3`, `bab 4`) | Dynamically draft chapter `N` using the chapter outline in `config.json` | [references/laporan-bab.md](references/laporan-bab.md) |
-| `compile` (ekspor laporan) | Compile all section `.md` files into one formatted A4 `.docx` (+ optional `.odt`/`.pdf`) | [references/laporan-compile.md](references/laporan-compile.md) |
-| `pks` (perjanjian kerja sama) | Fill official UPI PKS template with partner data & auto-derived Indonesian terbilang dates | [references/pks.md](references/pks.md) |
-| `penilaian` (lembar penilaian penyelia) | Generate blank or prefilled supervisor assessment form `.docx` | [references/penilaian-penyelia.md](references/penilaian-penyelia.md) |
-| `doctor` (cek lingkungan) | Run `bootstrap.py --check` (read-only) and report environment diagnostics | *(inline below)* |
-| *(no arguments / status)* | Show Status Dashboard | *(inline below)* |
+| Command or intent | Action | Reference |
+|---|---|---|
+| `init` | Parse pedoman PDF and save `config.json` | [references/init.md](references/init.md) |
+| `logbook` | Draft and export weekly, batch, or imported logbook | [references/logbook.md](references/logbook.md) |
+| `cover`, `lembar-pengesahan`, `kata-pengantar`, `daftar-pustaka`, `lampiran` | Draft front-matter or back-matter `.md` | [references/laporan-front.md](references/laporan-front.md) |
+| `bab <N>` | Draft chapter `N` from `config.json` | [references/laporan-bab.md](references/laporan-bab.md) |
+| `compile` | Compile `.md` drafts to A4 `.docx` (+ optional `.odt`/`.pdf`) | [references/laporan-compile.md](references/laporan-compile.md) |
+| `pks` | Fill UPI PKS template with partner data and date | [references/pks.md](references/pks.md) |
+| `penilaian` | Generate blank or prefilled supervisor assessment form | [references/penilaian-penyelia.md](references/penilaian-penyelia.md) |
+| `doctor` | Run `python3 "<SKILL_DIR>/scripts/bootstrap.py" --check` and report Python, venv, deps, config, and LibreOffice status | inline |
+| No arguments | Run `bootstrap.py --check`, inspect `./laporan-draft/*.md` against `config.json`, show progress, and suggest the next step | inline |
 
-For Markdown syntax supported by the report compiler, see [references/markdown-conventions.md](references/markdown-conventions.md).
+When drafting or editing report `.md` files, follow [references/markdown-conventions.md](references/markdown-conventions.md).
 
-## Inline Workflows
+## Shared writing contract
 
-### `doctor` — Environment Diagnostics
+1. Accept rough notes in Indonesian, English, or mixed bullets, then write formal Bahasa Indonesia academic prose with technical and foreign terms in `*italic*`.
+2. Read `rpl_emphasis` from `config.json` and remind the student to highlight software engineering aspects (requirements, design, tooling, testing, process, quality), even for non-coding roles. Treat this as a prompt, not a block.
+3. Follow `config.formatting.citation_style` (default APA). Flag uncited external claims and offer `(Penulis, Tahun)` citations with verifiable entries in `daftar-pustaka.md`.
+4. Reuse `student_identity` from `config.json` as defaults and confirm rather than re-asking from scratch.
 
-1. Run read-only check:
-   ```bash
-   python3 "<SKILL_DIR>/scripts/bootstrap.py" --check
-   ```
-2. Display a concise summary:
-   - Python version & `venv_python` path
-   - Dependencies installed (`python-docx`, `pdfplumber`, `Pillow`)
-   - Active `config_path` and whether it exists
-   - LibreOffice status (detected path or optional warning)
-   - Any items in `warnings`
-3. If `deps_installed` is `false`, offer to run `bootstrap.py` (or `bootstrap.py --reinstall`).
+## Common mistakes
 
-### No-Argument Status Dashboard
-
-When invoked without a specific subcommand or task:
-
-1. Run `bootstrap.py --check` to inspect runtime & config status.
-2. If `config_exists` is `false`, tell the user that initial setup is needed and offer to start `init` with their campus guideline PDF.
-3. If `config_exists` is `true`, read `config_path` and check `./laporan-draft/` (if present) for existing `.md` files (`cover.md`, `lembar-pengesahan.md`, `kata-pengantar.md`, `bab1.md`..`babN.md`, `daftar-pustaka.md`, `lampiran.md`).
-4. Present a compact dashboard:
-   - Runtime status (`ok` / needs bootstrap) & LibreOffice availability
-   - Student identity summary (from `student_identity`, if saved)
-   - Draft progress checklist (done vs missing sections from `document_structure`)
-   - Recommended next command (`logbook`, next unwritten `bab <N>`, `compile`, `pks`, or `penilaian`).
-
-## Shared Academic Writing Rules
-
-Apply these rules across all report and logbook writing workflows:
-
-1. **Formal Indonesian Prose**: Users may share rough notes in Indonesian, English, or mixed bullet points. Always output formal Indonesian academic prose (expanded paragraphs, passive voice where appropriate, foreign/technical terms in `*italic*`).
-2. **RPL / Software Engineering Emphasis**: Read `rpl_emphasis` from `config.json`. Remind the student to highlight software engineering aspects (requirements, design, implementation/tooling, testing, process, quality) in every chapter — even for non-coding roles (QA, UI/UX, admin, ops). Treat this as a supportive reminder, never a hard block.
-3. **APA Citations**: Follow `config.formatting.citation_style` (default APA). Flag uncited factual/external claims and offer `(Penulis, Tahun)` in-text citations paired with verifiable entries in `daftar-pustaka.md`.
-4. **Markdown Engine Compatibility**: Follow [references/markdown-conventions.md](references/markdown-conventions.md) so headings, captions, tables, fenced code blocks, images, and `[SIGN]` blocks compile cleanly.
+- Writing markdown prose in `cover.md` or `lembar-pengesahan.md`. Both files take plain `key: value` lines only.
+- Passing a `.pdf` path from `config.file_naming.laporan` to `generate_laporan.py`. Always pass `.docx` and request PDF via `--also pdf`.
+- Asking the student for PIHAK KESATU (UPI) details during `pks`. Those fields stay fixed in `assets/pks_template.docx`.
+- Running scripts directly without `venv_python` from `bootstrap.py`, or hardcoding POSIX-only temp paths.

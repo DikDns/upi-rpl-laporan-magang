@@ -1,22 +1,19 @@
-# Workflow: Front Matter & Back Matter (`cover`, `lembar-pengesahan`, `kata-pengantar`, `daftar-pustaka`, `lampiran`)
+# Workflow: front matter and back matter
 
-Draft front-matter and back-matter `.md` files inside the report draft directory (default: `./laporan-draft/`).
+Draft `cover.md`, `lembar-pengesahan.md`, `kata-pengantar.md`, `daftar-pustaka.md`, and `lampiran.md` in the report draft directory (default `./laporan-draft/`).
 
 ## Prerequisites
 
-1. Run `bootstrap.py` to obtain `config_path` and verify `config_exists` is `true` (if missing, direct user to `init`).
-2. Load `config.json` (`student_identity`, `program`, `program_subtitle`, `campus`, `document_structure`, `formatting`).
-3. Confirm the draft output directory (default `./laporan-draft/`) and create it if needed.
+1. Run `bootstrap.py`, verify `config_exists` is `true`, and load `config.json`.
+2. Confirm the draft directory (default `./laporan-draft/`) and create it if missing.
 
-## Section Guides
+## `cover` -> `cover.md`
 
-### 1. `cover` → `cover.md`
+The compiler builds the full-page cover from `key: value` lines, not markdown prose.
 
-The compiler renders the full-page cover from key-value pairs (never prose markdown).
-
-1. Prefill `nama` and `nim` from `config.student_identity` if available (confirm rather than re-asking).
-2. Ask for any missing fields: `nama`, `nim`, `tahun`.
-3. Write `cover.md` with only key-value lines:
+1. Prefill `nama` and `nim` from `config.student_identity` if saved; confirm rather than re-asking.
+2. Ask for missing values among `nama`, `nim`, and `tahun`.
+3. Write `cover.md` with only those three lines:
 
 ```text
 nama: <Nama Mahasiswa>
@@ -24,19 +21,15 @@ nim: <NIM>
 tahun: <Tahun>
 ```
 
-The compiler automatically adds the title, `program_subtitle`, UPI logo (`assets/upi-logo.png`), and institution footer block.
+The compiler inserts the title, `program_subtitle`, `assets/upi-logo.png`, and institution block.
 
-### 2. `lembar-pengesahan` → `lembar-pengesahan.md`
+## `lembar-pengesahan` -> `lembar-pengesahan.md`
 
-Fixed full-page template rendered from 4 key-value fields.
+The compiler renders this fixed full-page template from 4 `key: value` fields.
 
-1. Prefill `penyelia` from `student_identity.penyelia` if available.
-2. Ask for:
-   - `dosen_pembimbing` (nama lengkap + gelar)
-   - `penyelia` (nama penyelia di mitra)
-   - `kaprodi` (nama Ketua Program Studi + gelar)
-   - `kaprodi_nip` (NIP Ketua Program Studi)
-3. Write `lembar-pengesahan.md` with ONLY these 4 lines (no headings, tables, or prose):
+1. Prefill `penyelia` from `student_identity.penyelia` if saved.
+2. Collect `dosen_pembimbing` (full name and academic titles), `penyelia`, `kaprodi` (name and titles), and `kaprodi_nip`.
+3. Write `lembar-pengesahan.md` with only these 4 lines (no headings, tables, or prose):
 
 ```text
 dosen_pembimbing: <Nama + gelar>
@@ -45,12 +38,12 @@ kaprodi: <Nama kaprodi + gelar>
 kaprodi_nip: <NIP>
 ```
 
-### 3. `kata-pengantar` → `kata-pengantar.md`
+## `kata-pengantar` -> `kata-pengantar.md`
 
-1. Ask for names/roles to thank (Kaprodi, Dosen Pembimbing, Penyelia, orang tua, rekan) plus city and month/year for the signature.
+1. Ask who to thank (Kaprodi, Dosen Pembimbing, Penyelia, parents, colleagues) plus city and month/year for the signature.
 2. Start with `# KATA PENGANTAR` (H1, centered, included in DAFTAR ISI).
-3. Write formal Indonesian opening prose (puji syukur, tujuan laporan, ucapan terima kasih, harapan penulis).
-4. End with a `[SIGN] ... [/SIGN]` block (blank lines create space for wet signature):
+3. Draft formal Bahasa Indonesia opening prose covering gratitude, report purpose, acknowledgments, and closing hopes.
+4. End with a `[SIGN] ... [/SIGN]` block (blank lines reserve space for a wet signature):
 
 ```markdown
 [SIGN]
@@ -63,19 +56,19 @@ Nama Mahasiswa
 [/SIGN]
 ```
 
-### 4. `daftar-pustaka` → `daftar-pustaka.md`
+## `daftar-pustaka` -> `daftar-pustaka.md`
 
 1. Start with `# DAFTAR PUSTAKA` (H1).
-2. Scan existing `bab*.md` drafts in the draft directory to collect in-text citations `(Penulis, Tahun)` and ensure every cited source has a matching APA-7 entry.
-3. Format one paragraph per reference, sorted alphabetically by first author's surname, book/journal titles in `_italic_`. The compiler applies APA hanging indent automatically.
-4. Ensure all cited sources are real and verifiable; confirm year/edition/URL with the student.
+2. Scan existing `bab*.md` files in the draft directory for in-text `(Penulis, Tahun)` citations so every cited work has a matching APA-7 entry.
+3. Write one paragraph per entry, sorted alphabetically by first author's surname, with book and journal titles in `_italic_`. The compiler applies APA hanging indent automatically.
+4. Confirm years, editions, and URLs with the student; keep every source real and verifiable.
 
-### 5. `lampiran` → `lampiran.md`
+## `lampiran` -> `lampiran.md`
 
 1. Start with `# LAMPIRAN` (H1).
-2. Ask the student what supporting documents or figures belong in the appendix (e.g., dokumentasi kegiatan, screenshot sistem, surat tugas, diagram).
-3. Use `## Lampiran A — ...` for subsections, standalone `![Deskripsi](path/ke/gambar.png)` for images (numbered `Gambar L.1`, `Gambar L.2`, ...), and `Tabel: Judul` above pipe tables (numbered `Tabel L.1`, ...).
+2. Ask which supporting materials belong in the appendix (activity photos, screenshots, assignment letters, diagrams).
+3. Use `## Lampiran A: ...` for subsections, standalone `![Deskripsi](path/to/image.png)` for figures (`Gambar L.1`, `Gambar L.2`, ...), and `Tabel: Judul` above pipe tables (`Tabel L.1`, ...).
 
-## Completion Summary
+## Completion summary
 
-After saving the section `.md` file, inspect the draft directory and display a concise progress checklist (existing vs missing `.md` files) and suggest the next step (`bab <N>` or `compile`).
+After saving the file, list `.md` files in the draft directory, show completed vs missing sections, and suggest the next step (`bab <N>` or `compile`).

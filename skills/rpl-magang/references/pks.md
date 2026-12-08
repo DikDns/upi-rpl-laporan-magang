@@ -1,38 +1,36 @@
-# Workflow: `pks` — Perjanjian Kerja Sama (Cooperation Agreement)
+# Workflow: `pks`
 
-Fill the official UPI PKS template (`<SKILL_DIR>/assets/pks_template.docx`, or custom `pks_template_path` from `config.json`) with partner (PIHAK KEDUA) details and agreement date. All legal articles (pasal) and PIHAK KESATU (UPI) text stay verbatim.
+Fill the official UPI PKS template (`<SKILL_DIR>/assets/pks_template.docx`, or `pks_template_path` from `config.json`) with partner (PIHAK KEDUA) details and the agreement date. Legal articles (pasal) and PIHAK KESATU (UPI) text stay verbatim.
 
-## Step 1 — Bootstrap & Check Config
+## Step 1. Bootstrap and check config
 
-1. Run `bootstrap.py` to get `venv_python`, `config_path`, and `config_exists`.
-2. If `config_exists` is `false`, direct the user to run `init` first and stop.
-3. Load `config.json` (`student_identity`, `pks_template_path`).
+1. Run `bootstrap.py` and verify `config_exists` is `true` (otherwise direct the user to `init`).
+2. Load `config.json` (`student_identity`, `pks_template_path`).
 
-## Step 2 — Collect Partner (PIHAK KEDUA) Information
+## Step 2. Collect partner (PIHAK KEDUA) details
 
-If `student_identity.mitra` exists in `config.json`, prefill the company name and confirm. Ask for:
-- Nama perusahaan/instansi lengkap (e.g., `PT Contoh Teknologi Nusantara`)
-- Sub-unit organisasi (opsional, biarkan kosong jika tidak ada)
-- Nama penandatangan pihak perusahaan (biasanya HURUF KAPITAL)
-- Jabatan penandatangan (e.g., `Direktur`, `Head of Engineering`)
-- Alamat lengkap perusahaan
-- Nomor telepon (ketik `-` jika tidak ada)
-- Fax (ketik `-` jika tidak ada)
-- Email perusahaan
-- Wilayah/kota perusahaan (untuk frasa "di wilayah ___", e.g., `Bandung`)
+Prefill the company name from `student_identity.mitra` if present and confirm. Ask for:
+- Full organization name (example: `PT Contoh Teknologi Nusantara`)
+- Sub-unit line (optional, leave empty if unused)
+- Signatory full name (usually uppercase)
+- Signatory title (example: `Direktur`, `Head of Engineering`)
+- Full company address
+- Phone number (`-` if none)
+- Fax number (`-` if none)
+- Company email
+- City or region (for the clause "di wilayah ___", example: `Bandung`)
 
-Never ask for PIHAK KESATU (UPI) fields — they are fixed in the template.
+Do not ask for PIHAK KESATU (UPI) fields; they are fixed in the template.
 
-## Step 3 — Agreement Date
+## Step 3. Collect the agreement date
 
-Ask for the agreement date in ISO format (`YYYY-MM-DD`, e.g., `2026-06-01`).
+Ask for the agreement date as `YYYY-MM-DD` (example: `2026-06-01`).
 
-- `generate_pks.py` automatically converts `date_iso` into Indonesian legal date parts (`date_hari`, `date_tgl_word`, `date_bulan`, `date_tahun_word`, `date_numeric`) via `date_to_terbilang_id()`.
-- If the user wants custom wording for any part, supply the explicit override field (`date_hari`, `date_tgl_word`, `date_bulan`, `date_tahun_word`, or `date_numeric`) alongside or instead of `date_iso`.
+`generate_pks.py` converts `date_iso` into Indonesian legal date fields (`date_hari`, `date_tgl_word`, `date_bulan`, `date_tahun_word`, `date_numeric`) through `date_to_terbilang_id()`. If the user wants custom wording for any part, pass that field explicitly alongside or instead of `date_iso`.
 
-## Step 4 — Generate DOCX
+## Step 4. Generate DOCX
 
-Prepare JSON data with these keys:
+Write this JSON payload to a temporary file in the working directory or OS temp directory:
 
 ```json
 {
@@ -50,7 +48,7 @@ Prepare JSON data with these keys:
 }
 ```
 
-Write to a temporary JSON file (in the working directory or OS temp directory), run:
+Run:
 
 ```bash
 "<venv_python>" "<SKILL_DIR>/scripts/generate_pks.py" \
@@ -58,13 +56,11 @@ Write to a temporary JSON file (in the working directory or OS temp directory), 
   --output "<output_dir>/PKS_<NamaPerusahaan>.docx"
 ```
 
-(Pass `--template "<path>"` only if overriding the bundled/config template.)
+Pass `--template "<path>"` only when overriding the bundled or configured template. Read `output`, `replaced_count`, and `warnings` from stdout JSON, delete the temporary JSON file, and surface any warnings to the user.
 
-Parse the JSON response (`output`, `replaced_count`, `warnings`) and delete the temporary JSON file. If `warnings` is non-empty, display them to the user.
+## Step 5. Summary
 
-## Step 5 — Summary
-
-Report the generated `.docx` path, replacement count, and post-generation steps:
-1. Open the `.docx` and insert the UPI logo + partner logo manually in the header.
-2. Fill in both parties' document reference numbers (`NOMOR: ___`).
-3. Print 2 copies, affix stamp duty (materai), obtain both signatures, and scan to `PKS_<NamaPerusahaan>.pdf`.
+Report the generated `.docx` path and replacement count, then list the manual steps:
+1. Open the `.docx` and insert the UPI logo and partner logo in the header.
+2. Fill in both parties' document numbers (`NOMOR: ___`).
+3. Print 2 copies, attach stamp duty (materai), collect signatures from both parties, and scan to `PKS_<NamaPerusahaan>.pdf`.
